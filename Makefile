@@ -6,6 +6,13 @@ ARM_TEMPLATE_TAG=1.1.6
 SERVICE_NAME=apply-for-qts
 SERVICE_SHORT=afqts
 DOCKER_REPOSITORY = ghcr.io/dfe-digital/apply-for-qualified-teacher-status
+# Update this immutable pin when adopting a new github-actions/postgres-tools revision.
+POSTGRES_TOOLS_REF ?= 7b17a3f4252f8205a6f3fc14c1eeb8a0a9a26fdd
+POSTGRES_TOOLS_REPOSITORY ?= https://github.com/DFE-Digital/github-actions.git
+POSTGRES_TOOLS_CACHE_DIR ?= $(CURDIR)/tmp/postgres-tools-$(POSTGRES_TOOLS_REF)
+POSTGRES_TOOLS_DIR = $(POSTGRES_TOOLS_CACHE_DIR)/postgres-tools
+POSTGRES_TOOLS_SCRIPTS_DIR = $(POSTGRES_TOOLS_DIR)/scripts
+export POSTGRES_TOOLS_REF POSTGRES_TOOLS_REPOSITORY POSTGRES_TOOLS_CACHE_DIR POSTGRES_TOOLS_SCRIPTS_DIR
 
 .PHONY: help
 help: ## Show this help
@@ -292,3 +299,176 @@ scale-worker: get-cluster-credentials
 	$(eval NAMESPACE=$(shell jq -r '.namespace' terraform/aks/config/$(CONFIG).tfvars.json))
 	echo "Scaling worker to ${REPLICAS}"
 	kubectl -n ${NAMESPACE} scale deployment/${SERVICE_NAME}${DSUFFIX}-worker --replicas ${REPLICAS}
+
+.PHONY: postgres-tools-action-inputs
+postgres-tools-action-inputs: ## Print resource names for the PostgreSQL tools action
+	@set -eu; \
+	case "$(CONFIG)" in \
+		test|production) ;; \
+		*) echo "Unknown PostgreSQL environment: $(CONFIG)" >&2; exit 1 ;; \
+	esac; \
+	. "global_config/$(CONFIG).sh"; \
+	SERVICE_NAME="$(SERVICE_NAME)"; \
+	SERVICE_SHORT="$(SERVICE_SHORT)"; \
+	TF_VARS_FILE="terraform/application/config/$${CONFIG}/variables.tfvars.json"; \
+	CLUSTER=$$(jq -er '.cluster' "$$TF_VARS_FILE"); \
+	NAMESPACE=$$(jq -er '.namespace' "$$TF_VARS_FILE"); \
+	case "$$CLUSTER" in \
+		test) CLUSTER_RG="s189t01-tsc-ts-rg"; CLUSTER_NAME="s189t01-tsc-test-aks" ;; \
+		platform-test) CLUSTER_RG="s189t01-tsc-pt-rg"; CLUSTER_NAME="s189t01-tsc-platform-test-aks" ;; \
+		production) CLUSTER_RG="s189p01-tsc-pd-rg"; CLUSTER_NAME="s189p01-tsc-production-aks" ;; \
+		*) echo "Unknown cluster: $$CLUSTER" >&2; exit 1 ;; \
+	esac; \
+	if [ -n "$${AZURE_RESOURCE_PREFIX:-}" ]; then \
+		RESOURCE_PREFIX="$$AZURE_RESOURCE_PREFIX"; \
+	elif [ -n "$${RESOURCE_NAME_PREFIX:-}" ]; then \
+		RESOURCE_PREFIX="$$RESOURCE_NAME_PREFIX"; \
+	else \
+		echo "Unable to determine resource prefix" >&2; exit 1; \
+	fi; \
+	STORAGE_ACCOUNT_NAME="$${RESOURCE_PREFIX}$${SERVICE_SHORT}dbbkp$${CONFIG_SHORT}sa"; \
+	DEPLOYMENT_NAME="$${SERVICE_NAME}-$${CONFIG}"; \
+	DB_TOOLS_POD_NAME="$${DEPLOYMENT_NAME}-postgres-db-tools-pod"; \
+	printf 'cluster_name=%s\n' "$$CLUSTER_NAME"; \
+	printf 'cluster_rg=%s\n' "$$CLUSTER_RG"; \
+	printf 'namespace=%s\n' "$$NAMESPACE"; \
+	printf 'storage_account_name=%s\n' "$$STORAGE_ACCOUNT_NAME"; \
+	printf 'deployment_name=%s\n' "$$DEPLOYMENT_NAME"; \
+	printf 'db_tools_pod_name=%s\n' "$$DB_TOOLS_POD_NAME"; \
+	printf 'container_name=database-backup\n'
+
+.PHONY: postgres-tools-fetch
+postgres-tools-fetch:
+	@set -eu; \
+	case "$$POSTGRES_TOOLS_REF" in *[!0-9a-f]*|'') echo "POSTGRES_TOOLS_REF must be a full 40-character commit SHA" >&2; exit 1 ;; esac; \
+	[ "$${#POSTGRES_TOOLS_REF}" -eq 40 ] || { echo "POSTGRES_TOOLS_REF must be a full 40-character commit SHA" >&2; exit 1; }; \
+	if [ -e "$$POSTGRES_TOOLS_CACHE_DIR" ] && [ ! -d "$$POSTGRES_TOOLS_CACHE_DIR/.git" ]; then \
+		echo "PostgreSQL tools cache exists but is not a git checkout: $$POSTGRES_TOOLS_CACHE_DIR" >&2; exit 1; \
+	fi; \
+	if [ ! -d "$$POSTGRES_TOOLS_CACHE_DIR/.git" ]; then \
+		git clone --no-checkout --filter=blob:none --depth=1 "$$POSTGRES_TOOLS_REPOSITORY" "$$POSTGRES_TOOLS_CACHE_DIR"; \
+	fi; \
+	current_ref=$$(git -C "$$POSTGRES_TOOLS_CACHE_DIR" rev-parse HEAD 2>/dev/null || true); \
+	if [ "$$current_ref" != "$$POSTGRES_TOOLS_REF" ]; then \
+		git -C "$$POSTGRES_TOOLS_CACHE_DIR" fetch --depth=1 origin "$$POSTGRES_TOOLS_REF"; \
+	fi; \
+	if [ "$$current_ref" != "$$POSTGRES_TOOLS_REF" ] || [ ! -f "$$POSTGRES_TOOLS_SCRIPTS_DIR/db-backup.sh" ]; then \
+		git -C "$$POSTGRES_TOOLS_CACHE_DIR" checkout --detach "$$POSTGRES_TOOLS_REF"; \
+	fi; \
+	for script in common.sh cleanup-db-tools-pod.sh create-backup-secret.sh create-db-tools-pod.sh db-backup.sh db-list-backups.sh db-restore.sh db-restore-custom-target.sh; do \
+		test -f "$$POSTGRES_TOOLS_SCRIPTS_DIR/$$script" || { echo "Missing PostgreSQL tools script in the pinned revision: $$script" >&2; exit 1; }; \
+	done; \
+	test -f "$$POSTGRES_TOOLS_CACHE_DIR/postgres-tools/templates/db-pod.yaml.tpl" || { echo "PostgreSQL tools pod template is missing from the pinned revision" >&2; exit 1; }
+
+.PHONY: postgres-tools-validate-config
+postgres-tools-validate-config:
+	@case "$(CONFIG)" in \
+		test|production) ;; \
+		*) echo "Unknown PostgreSQL environment: $(CONFIG)" >&2; exit 1 ;; \
+	esac
+
+.PHONY: postgres-tools-common-vars
+postgres-tools-common-vars: postgres-tools-validate-config postgres-tools-fetch get-cluster-credentials
+	$(eval POSTGRES_TOOLS_TF_VARS_FILE=terraform/application/config/$(CONFIG)/variables.tfvars.json)
+	$(eval POSTGRES_TOOLS_NAMESPACE=$(shell jq -er '.namespace' "$(POSTGRES_TOOLS_TF_VARS_FILE)"))
+	$(eval POSTGRES_TOOLS_DEPLOYMENT_NAME=$(SERVICE_NAME)-$(CONFIG))
+	$(eval POSTGRES_TOOLS_STORAGE_ACCOUNT_NAME=$(AZURE_RESOURCE_PREFIX)$(SERVICE_SHORT)dbbkp$(CONFIG_SHORT)sa)
+	$(eval POSTGRES_TOOLS_DB_TOOLS_POD_NAME=$(POSTGRES_TOOLS_DEPLOYMENT_NAME)-postgres-db-tools-pod)
+	$(eval POSTGRES_TOOLS_CONTAINER_NAME=database-backup)
+	$(eval POSTGRES_TOOLS_EXPIRY=$(shell python3 -c 'from datetime import datetime,timedelta,timezone; print((datetime.now(timezone.utc)+timedelta(hours=2)).strftime("%Y-%m-%dT%H:%MZ"))'))
+
+.PHONY: postgres-tools-check-single-pod
+postgres-tools-check-single-pod: postgres-tools-common-vars
+	@if kubectl get pod "$(POSTGRES_TOOLS_DB_TOOLS_POD_NAME)" -n "$(POSTGRES_TOOLS_NAMESPACE)" >/dev/null 2>&1; then \
+		echo "DB tools pod already exists; clean it up before starting another operation." >&2; \
+		exit 1; \
+	fi
+
+.PHONY: postgres-tools-prepare-backup
+postgres-tools-prepare-backup: postgres-tools-common-vars
+	$(eval POSTGRES_TOOLS_TODAY=$(shell date +"%F_%H%M%S"))
+	$(eval POSTGRES_TOOLS_BLOB_URL=https://$(POSTGRES_TOOLS_STORAGE_ACCOUNT_NAME).blob.core.windows.net/$(POSTGRES_TOOLS_CONTAINER_NAME)/postgres-backup-$(POSTGRES_TOOLS_TODAY).sql)
+	@STORAGE_ACCOUNT_NAME="$(POSTGRES_TOOLS_STORAGE_ACCOUNT_NAME)" \
+	CONTAINER_NAME="$(POSTGRES_TOOLS_CONTAINER_NAME)" \
+	NAMESPACE="$(POSTGRES_TOOLS_NAMESPACE)" \
+	EXPIRY="$(POSTGRES_TOOLS_EXPIRY)" \
+	BLOB_URL="$(POSTGRES_TOOLS_BLOB_URL)" \
+	SAS_PERMISSIONS=cw \
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/create-backup-secret.sh"
+
+.PHONY: postgres-tools-prepare-list
+postgres-tools-prepare-list: postgres-tools-common-vars
+	$(eval POSTGRES_TOOLS_BLOB_URL=https://$(POSTGRES_TOOLS_STORAGE_ACCOUNT_NAME).blob.core.windows.net/$(POSTGRES_TOOLS_CONTAINER_NAME))
+	@STORAGE_ACCOUNT_NAME="$(POSTGRES_TOOLS_STORAGE_ACCOUNT_NAME)" \
+	CONTAINER_NAME="$(POSTGRES_TOOLS_CONTAINER_NAME)" \
+	NAMESPACE="$(POSTGRES_TOOLS_NAMESPACE)" \
+	EXPIRY="$(POSTGRES_TOOLS_EXPIRY)" \
+	BLOB_URL="$(POSTGRES_TOOLS_BLOB_URL)" \
+	SAS_PERMISSIONS=rl \
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/create-backup-secret.sh"
+
+.PHONY: postgres-tools-validate-restore
+postgres-tools-validate-restore:
+	@test -n "$(RESTORE_FILE)" || { echo "Missing RESTORE_FILE" >&2; exit 1; }
+
+.PHONY: postgres-tools-prepare-restore
+postgres-tools-prepare-restore: postgres-tools-validate-restore postgres-tools-common-vars
+	$(eval POSTGRES_TOOLS_BLOB_URL=https://$(POSTGRES_TOOLS_STORAGE_ACCOUNT_NAME).blob.core.windows.net/$(POSTGRES_TOOLS_CONTAINER_NAME)/$(RESTORE_FILE))
+	@STORAGE_ACCOUNT_NAME="$(POSTGRES_TOOLS_STORAGE_ACCOUNT_NAME)" \
+	CONTAINER_NAME="$(POSTGRES_TOOLS_CONTAINER_NAME)" \
+	NAMESPACE="$(POSTGRES_TOOLS_NAMESPACE)" \
+	EXPIRY="$(POSTGRES_TOOLS_EXPIRY)" \
+	BLOB_URL="$(POSTGRES_TOOLS_BLOB_URL)" \
+	SAS_PERMISSIONS=r \
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/create-backup-secret.sh"
+
+.PHONY: postgres-tools-create-pod
+postgres-tools-create-pod: postgres-tools-common-vars
+	@set -euo pipefail; \
+	secret_ref_name=$$(kubectl get deployment "$(POSTGRES_TOOLS_DEPLOYMENT_NAME)" -n "$(POSTGRES_TOOLS_NAMESPACE)" -o json | jq -er '.spec.template.spec.containers[].envFrom[]?.secretRef?.name // empty' | head -1); \
+	if [ -z "$$secret_ref_name" ]; then echo "Unable to determine SECRET_REF_NAME for $(POSTGRES_TOOLS_DEPLOYMENT_NAME)" >&2; exit 1; fi; \
+	NAMESPACE="$(POSTGRES_TOOLS_NAMESPACE)" \
+	DB_TOOLS_POD_NAME="$(POSTGRES_TOOLS_DB_TOOLS_POD_NAME)" \
+	SECRET_REF_NAME="$$secret_ref_name" \
+	TEMPLATE_FILE="$(POSTGRES_TOOLS_DIR)/templates/db-pod.yaml.tpl" \
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/create-db-tools-pod.sh"
+
+.PHONY: postgres-tools-cleanup
+postgres-tools-cleanup: postgres-tools-common-vars
+	@NAMESPACE="$(POSTGRES_TOOLS_NAMESPACE)" \
+	DB_TOOLS_POD_NAME="$(POSTGRES_TOOLS_DB_TOOLS_POD_NAME)" \
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/cleanup-db-tools-pod.sh"
+
+.PHONY: postgres-tools-validate-custom-restore
+postgres-tools-validate-custom-restore:
+	@set -eu; \
+	[ -n "$(DESTINATION_SERVER)" ] || { echo "Missing DESTINATION_SERVER" >&2; exit 1; }; \
+	[ -n "$(DESTINATION_DATABASE)" ] || { echo "Missing DESTINATION_DATABASE" >&2; exit 1; }
+
+.PHONY: postgres-tools-backup postgres-tools-list-backups postgres-tools-restore postgres-tools-restore-custom
+.NOTPARALLEL: postgres-tools-backup postgres-tools-list-backups postgres-tools-restore postgres-tools-restore-custom
+postgres-tools-backup: postgres-tools-check-single-pod postgres-tools-prepare-backup postgres-tools-create-pod ## Back up the configured PostgreSQL database
+	@NAMESPACE="$(POSTGRES_TOOLS_NAMESPACE)" \
+	DB_TOOLS_POD_NAME="$(POSTGRES_TOOLS_DB_TOOLS_POD_NAME)" \
+	CLEANUP_DB_TOOLS_POD=true \
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/db-backup.sh"
+
+postgres-tools-list-backups: postgres-tools-check-single-pod postgres-tools-prepare-list postgres-tools-create-pod ## List available PostgreSQL backups
+	@NAMESPACE="$(POSTGRES_TOOLS_NAMESPACE)" \
+	DB_TOOLS_POD_NAME="$(POSTGRES_TOOLS_DB_TOOLS_POD_NAME)" \
+	CLEANUP_DB_TOOLS_POD=true \
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/db-list-backups.sh"
+
+postgres-tools-restore: postgres-tools-validate-restore postgres-tools-check-single-pod postgres-tools-prepare-restore postgres-tools-create-pod ## Restore a backup to the configured PostgreSQL database
+	@NAMESPACE="$(POSTGRES_TOOLS_NAMESPACE)" \
+	DB_TOOLS_POD_NAME="$(POSTGRES_TOOLS_DB_TOOLS_POD_NAME)" \
+	CLEANUP_DB_TOOLS_POD=true \
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/db-restore.sh"
+
+postgres-tools-restore-custom: postgres-tools-validate-restore postgres-tools-validate-custom-restore postgres-tools-check-single-pod postgres-tools-prepare-restore postgres-tools-create-pod ## Restore a backup to a custom PostgreSQL database
+	@NAMESPACE="$(POSTGRES_TOOLS_NAMESPACE)" \
+	DB_TOOLS_POD_NAME="$(POSTGRES_TOOLS_DB_TOOLS_POD_NAME)" \
+	DESTINATION_SERVER="$(DESTINATION_SERVER)" \
+	DESTINATION_DATABASE="$(DESTINATION_DATABASE)" \
+	CLEANUP_DB_TOOLS_POD=true \
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/db-restore-custom-target.sh"
