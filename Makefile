@@ -8,21 +8,22 @@ SERVICE_SHORT=afqts
 DOCKER_REPOSITORY = ghcr.io/dfe-digital/apply-for-qualified-teacher-status
 
 NAMESPACE = $(shell jq -r '.namespace' terraform/application/config/$(CONFIG)/variables.tfvars.json)
-##############################################################################
-# Postgres tools variable definitions
-##############################################################################
-# We're ignoring PR deployments for now, so we can just use the config name for the deployment name.
 DEPLOYMENT_NAME=${SERVICE_NAME}-${CONFIG}-web
+##############################################################################
+# Postgres tools variable definitions, standard
+##############################################################################
+
 DB_TOOLS_POD_NAME=${DEPLOYMENT_NAME}-postgres-db-tools-pod
 # Should we look this up from state? Need to account for 1st use if we do that.
 BACKUP_STORAGE_ACCOUNT_NAME=${AZURE_RESOURCE_PREFIX}${SERVICE_SHORT}dbbkp${CONFIG_SHORT}sa
 # We could (and should?) use a release version or tag or commit SHA for the postgres-tools scripts, but for now we will just use master.
-POSTGRES_TOOLS_REF ?= "3186-pod-backup-make-generic"
+POSTGRES_TOOLS_REF ?= 3186-pod-backup-make-generic
 POSTGRES_TOOLS_REPOSITORY ?= https://github.com/DFE-Digital/github-actions.git
 POSTGRES_TOOLS_CACHE_DIR ?= $(CURDIR)/tmp/postgres-tools
 POSTGRES_TOOLS_SCRIPTS_DIR = $(POSTGRES_TOOLS_CACHE_DIR)/postgres-tools/scripts
 POSTGRES_TOOLS_TEMPLATE_FILE = $(POSTGRES_TOOLS_CACHE_DIR)/postgres-tools/templates/db-pod.yaml.tpl
 export POSTGRES_TOOLS_REF POSTGRES_TOOLS_REPOSITORY POSTGRES_TOOLS_CACHE_DIR POSTGRES_TOOLS_SCRIPTS_DIR
+
 ##############################################################################
 
 .PHONY: help
@@ -312,7 +313,7 @@ scale-worker: get-cluster-credentials
 	kubectl -n ${NAMESPACE} scale deployment/${SERVICE_NAME}${DSUFFIX}-worker --replicas ${REPLICAS}
 
 ##############################################################################
-# DB pod related tasks for backup and restore
+# DB pod related tasks for backup and restore, start
 ##############################################################################
 
 RESTORE_SAS_PERMISSIONS=r
@@ -386,7 +387,6 @@ aks_db_job_cleanup: postgres-tools-fetch
 
 aks_db_job_set_common_vars: get-cluster-credentials postgres-tools-fetch
 	$(eval DSUFFIX=$(if $(PR_NUMBER),-pr-$(PR_NUMBER),-$(CONFIG)))
-
 	$(eval STORAGE_ACCOUNT_NAME=${AZURE_RESOURCE_PREFIX}${SERVICE_SHORT}dbbkp${CONFIG_SHORT}sa)
 	$(eval CONTAINER_NAME=database-backup)
 	$(eval SAS_VALID_HOURS=2)
@@ -492,3 +492,7 @@ postgres-tools-action-inputs: ## Print resource names for the PostgreSQL tools a
 	printf 'deployment_name=%s\n' "${DEPLOYMENT_NAME}"; \
 	printf 'db_tools_pod_name=%s\n' "${DB_TOOLS_POD_NAME}"; \
 	printf 'container_name=database-backup\n'
+
+##############################################################################
+# DB pod related tasks for backup and restore, end
+##############################################################################
