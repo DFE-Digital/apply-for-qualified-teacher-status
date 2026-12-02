@@ -6,18 +6,22 @@ ARM_TEMPLATE_TAG=1.1.6
 SERVICE_NAME=apply-for-qts
 SERVICE_SHORT=afqts
 DOCKER_REPOSITORY = ghcr.io/dfe-digital/apply-for-qualified-teacher-status
+
+NAMESPACE = $(shell jq -r '.namespace' terraform/application/config/$(CONFIG)/variables.tfvars.json)
 ##############################################################################
 # Postgres tools variable definitions
 ##############################################################################
-DEPLOYMENT_NAME=${SERVICE_NAME}-${CONFIG}
+# We're ignoring PR deployments for now, so we can just use the config name for the deployment name.
+DEPLOYMENT_NAME=${SERVICE_NAME}-${CONFIG}-web
 DB_TOOLS_POD_NAME=${DEPLOYMENT_NAME}-postgres-db-tools-pod
 # Should we look this up from state? Need to account for 1st use if we do that.
-BACKUP_STORAGE_ACCOUNT_NAME=${RESOURCE_NAME_PREFIX}${SERVICE_SHORT}dbbkp${CONFIG_SHORT}sa
+BACKUP_STORAGE_ACCOUNT_NAME=${AZURE_RESOURCE_PREFIX}${SERVICE_SHORT}dbbkp${CONFIG_SHORT}sa
 # We could (and should?) use a release version or tag or commit SHA for the postgres-tools scripts, but for now we will just use master.
-POSTGRES_TOOLS_REF ?= master
+POSTGRES_TOOLS_REF ?= "3186-pod-backup-make-generic"
 POSTGRES_TOOLS_REPOSITORY ?= https://github.com/DFE-Digital/github-actions.git
-POSTGRES_TOOLS_CACHE_DIR ?= $(CURDIR)/tmp/postgres-tools-$(POSTGRES_TOOLS_REF)
+POSTGRES_TOOLS_CACHE_DIR ?= $(CURDIR)/tmp/postgres-tools
 POSTGRES_TOOLS_SCRIPTS_DIR = $(POSTGRES_TOOLS_CACHE_DIR)/postgres-tools/scripts
+POSTGRES_TOOLS_TEMPLATE_FILE = $(POSTGRES_TOOLS_CACHE_DIR)/postgres-tools/templates/db-pod.yaml.tpl
 export POSTGRES_TOOLS_REF POSTGRES_TOOLS_REPOSITORY POSTGRES_TOOLS_CACHE_DIR POSTGRES_TOOLS_SCRIPTS_DIR
 ##############################################################################
 
@@ -311,31 +315,14 @@ scale-worker: get-cluster-credentials
 # DB pod related tasks for backup and restore
 ##############################################################################
 
-DB_TOOLS_POD_NAME=apply-$(CONFIG)-postgres-db-tools-pod
 RESTORE_SAS_PERMISSIONS=r
 INTERACTIVE_SAS_PERMISSIONS=rl
 BACKUP_SAS_PERMISSIONS=cw
 
 .PHONY: postgres-tools-fetch
 postgres-tools-fetch:
-	@set -eu; \
-	if [ -e "$$POSTGRES_TOOLS_CACHE_DIR" ] && [ ! -d "$$POSTGRES_TOOLS_CACHE_DIR/.git" ]; then \
-		echo "PostgreSQL tools cache exists but is not a git checkout: $$POSTGRES_TOOLS_CACHE_DIR" >&2; exit 1; \
-	fi; \
-	if [ ! -d "$$POSTGRES_TOOLS_CACHE_DIR/.git" ]; then \
-		git clone --no-checkout --filter=blob:none --depth=1 "$$POSTGRES_TOOLS_REPOSITORY" "$$POSTGRES_TOOLS_CACHE_DIR"; \
-	fi; \
-	current_ref=$$(git -C "$$POSTGRES_TOOLS_CACHE_DIR" rev-parse HEAD 2>/dev/null || true); \
-	if [ "$$current_ref" != "$$POSTGRES_TOOLS_REF" ]; then \
-		git -C "$$POSTGRES_TOOLS_CACHE_DIR" fetch --depth=1 origin "$$POSTGRES_TOOLS_REF"; \
-	fi; \
-	if [ "$$current_ref" != "$$POSTGRES_TOOLS_REF" ] || [ ! -f "$$POSTGRES_TOOLS_SCRIPTS_DIR/db-backup.sh" ]; then \
-		git -C "$$POSTGRES_TOOLS_CACHE_DIR" checkout --detach "$$POSTGRES_TOOLS_REF"; \
-	fi; \
-	for script in common.sh cleanup-db-tools-pod.sh create-backup-secret.sh create-db-tools-pod.sh db-backup.sh db-list-backups.sh db-restore.sh db-restore-custom-target.sh; do \
-		test -f "$$POSTGRES_TOOLS_SCRIPTS_DIR/$$script" || { echo "Missing PostgreSQL tools script in the pinned revision: $$script" >&2; exit 1; }; \
-	done; \
-	test -f "$$POSTGRES_TOOLS_CACHE_DIR/postgres-tools/templates/db-pod.yaml.tpl" || { echo "PostgreSQL tools pod template is missing from the pinned revision" >&2; exit 1; }
+	rm -rf ${POSTGRES_TOOLS_CACHE_DIR}
+	git -c advice.detachedHead=false clone --depth=1 --single-branch --branch ${POSTGRES_TOOLS_REF} ${POSTGRES_TOOLS_REPOSITORY} ${POSTGRES_TOOLS_CACHE_DIR}
 
 .PHONY: \
 	aks_db_job_backup \
@@ -399,8 +386,8 @@ aks_db_job_cleanup: postgres-tools-fetch
 
 aks_db_job_set_common_vars: get-cluster-credentials postgres-tools-fetch
 	$(eval DSUFFIX=$(if $(PR_NUMBER),-pr-$(PR_NUMBER),-$(CONFIG)))
-	$(eval DEPLOYMENT_NAME=${SERVICE_NAME}${DSUFFIX})
-	$(eval STORAGE_ACCOUNT_NAME=${RESOURCE_NAME_PREFIX}${SERVICE_SHORT}dbbkp${CONFIG_SHORT}sa)
+
+	$(eval STORAGE_ACCOUNT_NAME=${AZURE_RESOURCE_PREFIX}${SERVICE_SHORT}dbbkp${CONFIG_SHORT}sa)
 	$(eval CONTAINER_NAME=database-backup)
 	$(eval SAS_VALID_HOURS=2)
 	$(eval TODAY=$(shell date +"%F_%H%M%S"))
@@ -474,7 +461,7 @@ aks_db_job_create_pod: postgres-tools-fetch
 	SECRET_REF_NAME="$$secret_ref_name" \
 	NAMESPACE="$(NAMESPACE)" \
 	DB_TOOLS_POD_NAME="$(DB_TOOLS_POD_NAME)" \
-	TEMPLATE_FILE="$(CURDIR)/db-pod/db-pod.yaml.tpl" \
+	TEMPLATE_FILE="$(POSTGRES_TOOLS_TEMPLATE_FILE)" \
 	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/create-db-tools-pod.sh"
 
 ##############################################################################
