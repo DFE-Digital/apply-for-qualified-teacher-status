@@ -103,6 +103,7 @@ variable "run_as_non_root" {
 }
 
 variable "postgres_version" { default = 17 }
+variable "postgres_flexible_server_sku" { default = "B_Standard_B1ms" }
 variable "pg_airbyte_enabled" { default = false }
 
 locals {
