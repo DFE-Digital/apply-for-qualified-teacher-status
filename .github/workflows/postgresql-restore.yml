@@ -5,11 +5,7 @@ on:
     inputs:
       environment:
         required: true
-        default: test
-        type: choice
-        options:
-          - test
-          - production
+        type: environment
 
       restore-file:
         description: Backup file to restore
@@ -44,7 +40,7 @@ jobs:
         shell: bash
         run: make postgres-tools-action-inputs CONFIG="${DEPLOY_ENV}" >> "$GITHUB_OUTPUT"
 
-      - uses: DFE-Digital/github-actions/postgres-tools@7b17a3f4252f8205a6f3fc14c1eeb8a0a9a26fdd
+      - uses: DFE-Digital/github-actions/postgres-tools@master
         with:
           azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
           azure-subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
