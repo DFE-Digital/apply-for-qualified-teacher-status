@@ -51,7 +51,10 @@ Rails.application.routes.draw do
               path: "applications/drafts",
               only: %i[index show],
               param: :reference do
-      member { get "timeline" }
+      member do
+        get "timeline"
+        get "tasks/:task", to: "draft_application_forms#task", as: :task
+      end
 
       collection do
         post "filters/apply", to: "draft_application_forms#apply_filters"

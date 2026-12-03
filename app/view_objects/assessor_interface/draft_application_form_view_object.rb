@@ -49,6 +49,61 @@ class AssessorInterface::DraftApplicationFormViewObject
     ].map { |key, value| { key: { text: key }, value: { text: value } } }
   end
 
+  def task_list_sections
+    @task_list_sections ||=
+      TeacherInterface::ApplicationFormTaskListViewObject
+        .new(application_form:)
+        .sections
+        .map do |section|
+          section.merge(
+            items:
+              section[:items].map do |item|
+                item.merge(
+                  link:
+                    if item[:status] != "not_started"
+                      Rails
+                        .application
+                        .routes
+                        .url_helpers
+                        .task_assessor_interface_draft_application_form_path(
+                        application_form,
+                        task: item[:key],
+                      )
+                    end,
+                )
+              end,
+          )
+        end
+  end
+
+  def find_task!(key)
+    task_list_sections
+      .flat_map { |section| section[:items] }
+      .find do |item|
+        item[:key].to_s == key && item[:status] != "not_started"
+      end || raise(ActiveRecord::RecordNotFound)
+  end
+
+  def task_summary_partial(task)
+    key = task[:key] == :other_england_work_history ? :work_history : task[:key]
+    "shared/application_form/#{key}_summary"
+  end
+
+  def qualifications
+    application_form.qualifications.order_by_user
+  end
+
+  def work_histories(task)
+    scope = application_form.work_histories
+    scope =
+      if task[:key] == :other_england_work_history
+        scope.other_england_educational_role
+      else
+        scope.teaching_role
+      end
+    scope.order_by_user
+  end
+
   private
 
   attr_reader :application_form

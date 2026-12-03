@@ -16,7 +16,7 @@
       value: case application_form.english_language_proof_method
       when "medium_of_instruction" then "Medium of instruction"
       when "esol" then "English for Speakers of Other Languages (ESOL) certificate"
-      else "Approved test provider"
+      when "provider" then "Approved test provider"
       end,
       href: %i[proof_method teacher_interface application_form english_language]
     } : nil,
@@ -31,7 +31,7 @@
     english_language_provider: !application_form.english_language_exempt? && application_form.english_language_proof_method_provider? ? {
       title: "Your approved provider",
       href: %i[provider teacher_interface application_form english_language],
-      value: application_form.english_language_provider.presence || "Other",
+      value: application_form.english_language_provider_other ? "Other" : application_form.english_language_provider,
     } : nil,
     english_language_provider_reference: !application_form.english_language_exempt? && application_form.english_language_proof_method_provider? && !application_form.english_language_provider_other ? {
       title: "Your reference number",
