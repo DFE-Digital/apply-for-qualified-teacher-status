@@ -20,7 +20,7 @@
   <%= render(CheckYourAnswersSummary::Component.new(
     id: "work-history-#{work_history.id}",
     model: work_history,
-    title: work_history.school_name,
+    title: work_history.school_name.presence || "Not provided",
     fields: {
       school_name: {
         title: work_history.is_other_england_educational_role? ? "Name of institution" : "School name",
@@ -71,7 +71,7 @@
       },
       months_in_role: current_namespace == "assessor" ? {
         title: "Months in this role",
-        value: work_history_count_in_months(work_history),
+        value: work_history.start_date.present? && work_history.hours_per_week.present? ? work_history_count_in_months(work_history) : nil,
       } : nil,
       contact_name: work_history.requires_contact_information? ? {
         title: "Reference contact’s full name",

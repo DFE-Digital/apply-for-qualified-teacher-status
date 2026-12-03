@@ -24,6 +24,12 @@ module AssessorInterface
           .order(created_at: :desc)
     end
 
+    def task
+      authorize [:assessor_interface, application_form], :show?
+      @view_object = DraftApplicationFormViewObject.new(application_form:)
+      @task = @view_object.find_task!(params[:task])
+    end
+
     def apply_filters
       session[:draft_filter_params] = params
         .require(:assessor_interface_draft_application_forms_filter_form)
@@ -43,6 +49,7 @@ module AssessorInterface
       @application_form ||=
         ApplicationForm
           .draft_stage
+          .where(submitted_at: nil)
           .includes(:teacher, region: :country)
           .find_by!(reference: params[:reference])
     end

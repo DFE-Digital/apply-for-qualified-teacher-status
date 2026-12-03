@@ -1,0 +1,22 @@
+<% content_for :page_title, @task[:name] %>
+<% content_for :back_link_url, assessor_interface_draft_application_form_path(@application_form) %>
+
+<span class="govuk-caption-xl"><%= t("assessor_interface.draft_application_forms.show.title") %></span>
+<h1 class="govuk-heading-xl"><%= @task[:name] %></h1>
+
+<% if @task[:key] == :qualifications %>
+  <%= render @view_object.task_summary_partial(@task), application_form: @application_form, qualifications: @view_object.qualifications, changeable: false %>
+<% elsif @task[:key].in?(%i[work_history other_england_work_history]) %>
+  <% if @task[:key] == :other_england_work_history %>
+    <%= render CheckYourAnswersSummary::Component.new(
+      id: "work-history",
+      model: @application_form,
+      title: @task[:name],
+      fields: { has_other_england_work_history: { title: t("application_form.other_england_work_history.meets_criteria.heading") } },
+      changeable: false
+    ) %>
+  <% end %>
+  <%= render @view_object.task_summary_partial(@task), work_histories: @view_object.work_histories(@task), highlighted_contact_emails: [], changeable: false %>
+<% else %>
+  <%= render @view_object.task_summary_partial(@task), application_form: @application_form, changeable: false %>
+<% end %>

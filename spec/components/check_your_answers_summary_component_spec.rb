@@ -30,10 +30,14 @@ RSpec.describe CheckYourAnswersSummary::Component, type: :component do
       custom_key: "Custom key value",
       nil_value: nil,
       boolean: true,
-      document: create(:document, :with_upload, document_type: :identification),
+      document:,
       array: %w[a b c],
       translatable_document:,
     )
+  end
+
+  let(:document) do
+    create(:document, :with_upload, document_type: :identification)
   end
 
   let(:translatable_document) do
@@ -280,6 +284,38 @@ RSpec.describe CheckYourAnswersSummary::Component, type: :component do
 
       expect(a.text.strip).to eq("Change document")
       expect(a.attribute("href").value).to eq("/document")
+    end
+
+    %w[
+      passport
+      name_change
+      medium_of_instruction
+      english_for_speakers_of_other_languages
+      english_language_proficiency
+    ].each do |document_type|
+      context "when a #{document_type} document has no uploads" do
+        let(:document) { create(:document, document_type:) }
+
+        it "renders Not provided instead of an empty list" do
+          value = row.at_css(".govuk-summary-list__value")
+
+          expect(value.text).to eq("Not provided")
+          expect(value.css("ul")).to be_empty
+        end
+      end
+    end
+
+    context "when the applicant does not have an optional written statement" do
+      let(:document) do
+        create(:document, :optional_written_statement, available: false)
+      end
+
+      it "keeps the explanation instead of showing Not provided" do
+        expect(row.at_css(".govuk-summary-list__value em").text).to eq(
+          "The applicant has indicated that they haven't " \
+            "done an induction period and don't have this document.",
+        )
+      end
     end
   end
 
