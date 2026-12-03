@@ -17,12 +17,12 @@ module DocumentHelper
           else
             document.original_uploads
           end
-        )
+        ).order(:created_at).load
+
+      return if uploads.empty?
 
       tag.ul(class: "govuk-list") do
-        uploads
-          .order(:created_at)
-          .each { |upload| concat(tag.li(upload_link_to(upload))) }
+        uploads.each { |upload| concat(tag.li(upload_link_to(upload))) }
       end
     end
   end
