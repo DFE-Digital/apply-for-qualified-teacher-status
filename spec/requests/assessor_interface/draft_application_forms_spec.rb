@@ -87,5 +87,32 @@ RSpec.describe "Assessor Interface - Draft Applications", type: :request do
         end
       end
     end
+
+    describe "access after submission" do
+      before { draft.update!(personal_information_status: "in_progress") }
+
+      {
+        show: :assessor_interface_draft_application_form_path,
+        timeline: :timeline_assessor_interface_draft_application_form_path,
+        task: :task_assessor_interface_draft_application_form_path,
+      }.each do |page, route|
+        it "returns 404 for the #{page} URL after submission even if the stage is still draft" do
+          path =
+            if page == :task
+              public_send(route, draft, task: :personal_information)
+            else
+              public_send(route, draft)
+            end
+
+          get path
+          expect(response).to have_http_status(:ok)
+
+          draft.update!(submitted_at: Time.current)
+
+          get path
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+    end
   end
 end
