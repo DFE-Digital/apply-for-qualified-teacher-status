@@ -30,11 +30,6 @@
   :consent_requests:
     - verify_note
     - review_note
-  :countries:
-    - other_information
-    - sanction_information
-    - status_information
-    - teaching_qualification_information
   :feature_flags_features:
     - active
     - created_at
@@ -71,11 +66,6 @@
     - satisfied_comment
     - slug
     - verify_note
-  :regions:
-    - other_information
-    - sanction_information
-    - status_information
-    - teaching_qualification_information
   :sessions:
     - created_at
     - data
