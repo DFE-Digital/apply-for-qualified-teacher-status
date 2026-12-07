@@ -74,7 +74,7 @@ module AssessorInterface
     end
 
     def rollback
-      @form = ReverseDecisionForm.new
+      @form = ReverseDecisionForm.new(assessment:)
     end
 
     def edit_prioritisation
@@ -111,18 +111,17 @@ module AssessorInterface
     def destroy
       @form =
         ReverseDecisionForm.new(
+          assessment:,
+          user: current_staff,
           reverse:
             params.dig(:assessor_interface_reverse_decision_form, :reverse),
         )
 
-      unless @form.valid?
+      if @form.save
+        redirect_to [:assessor_interface, application_form]
+      else
         render :rollback, status: :unprocessable_entity
-        return
       end
-
-      RollbackAssessment.call(assessment:, user: current_staff) if @form.reverse
-
-      redirect_to [:assessor_interface, application_form]
     rescue RollbackAssessment::InvalidState => e
       flash[:warning] = e.message
       render :rollback, status: :unprocessable_entity
