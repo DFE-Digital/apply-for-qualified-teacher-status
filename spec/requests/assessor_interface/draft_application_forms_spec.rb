@@ -19,6 +19,28 @@ RSpec.describe "Assessor Interface - Draft Applications", type: :request do
   after { FeatureFlags::FeatureFlag.deactivate(:sign_in_with_active_directory) }
 
   describe "draft changes" do
+    it "returns 404 without deleting a draft submitted after lookup but before locking" do
+      staff.update!(withdraw_permission: true)
+      allow(AssessorInterface::DeleteDraftApplicationForm).to receive(
+        :new,
+      ).and_wrap_original do |original, *args|
+        form = original.call(*args)
+        draft.update!(submitted_at: Time.current)
+        form
+      end
+
+      delete assessor_interface_draft_application_form_path(draft),
+             params: {
+               assessor_interface_delete_draft_application_form: {
+                 confirm: "true",
+               },
+             }
+
+      expect(response).to have_http_status(:not_found)
+      expect(draft.reload).to be_persisted
+      expect(draft.submitted_at).to be_present
+    end
+
     [
       %i[
         get

@@ -56,6 +56,8 @@ module AssessorInterface
       else
         render :delete, status: :unprocessable_entity
       end
+    rescue DeleteDraftApplicationForm::InvalidState
+      raise ActiveRecord::RecordNotFound
     end
 
     def edit_unlink_one_login
