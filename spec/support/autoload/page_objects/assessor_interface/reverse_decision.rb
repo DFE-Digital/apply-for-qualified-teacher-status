@@ -8,9 +8,24 @@ module PageObjects
       section :error_summary, GovukErrorSummary, ".govuk-error-summary"
 
       section :form, "form" do
-        sections :reverse_radio_items, GovukRadioItem, ".govuk-radios__item"
+        element :true_radio_item,
+                "#assessor-interface-reverse-decision-form-reverse-true-field",
+                visible: false
+        element :false_radio_item,
+                "#assessor-interface-reverse-decision-form-reverse-false-field",
+                visible: false
         element :cancel_link, "a", text: "Cancel"
         element :submit_button, ".govuk-button:not(.govuk-button--secondary)"
+      end
+
+      def submit_yes
+        form.true_radio_item.choose
+        form.submit_button.click
+      end
+
+      def submit_no
+        form.false_radio_item.choose
+        form.submit_button.click
       end
     end
   end

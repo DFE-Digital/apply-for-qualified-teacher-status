@@ -26,11 +26,9 @@ RSpec.describe "Assessor reverse decision", type: :system do
     when_i_click_on_reverse_decision
     then_i_see_the(:assessor_reverse_decision_page, reference:, assessment_id:)
 
-    assessor_reverse_decision_page.form.reverse_radio_items.first.choose
-    when_i_confirm_the_reversal
+    when_i_choose_to_reverse_the_decision
     then_i_see_the(:assessor_application_page, reference:)
-    expect(application_form.reload.declined_at).to be_nil
-    expect(assessment.reload).to be_unknown
+    and_the_decision_is_reversed
   end
 
   it "requires an answer before continuing" do
@@ -40,17 +38,11 @@ RSpec.describe "Assessor reverse decision", type: :system do
       reference:,
       assessment_id:,
     )
+    then_neither_radio_option_is_selected
 
-    assessor_reverse_decision_page.form.reverse_radio_items.each do |item|
-      expect(item.input).not_to be_checked
-    end
-
-    when_i_confirm_the_reversal
-
-    expect(assessor_reverse_decision_page.error_summary).to have_content(
-      "Select yes if you want to reverse this decision",
-    )
-    expect(assessment.reload).to be_decline
+    when_i_submit_without_selecting_an_option
+    then_i_see_the_missing_answer_error
+    and_the_decision_is_not_reversed
   end
 
   it "returns to the application without reversing when No is selected" do
@@ -61,12 +53,9 @@ RSpec.describe "Assessor reverse decision", type: :system do
       assessment_id:,
     )
 
-    assessor_reverse_decision_page.form.reverse_radio_items.last.choose
-    when_i_confirm_the_reversal
-
+    when_i_choose_not_to_reverse_the_decision
     then_i_see_the(:assessor_application_page, reference:)
-    expect(assessment.reload).to be_decline
-    expect(application_form.reload.declined_at).to be_present
+    and_the_decision_is_not_reversed
   end
 
   it "returns to the application without reversing when cancelled" do
@@ -77,10 +66,9 @@ RSpec.describe "Assessor reverse decision", type: :system do
       assessment_id:,
     )
 
-    assessor_reverse_decision_page.form.cancel_link.click
-
+    when_i_cancel_the_reversal
     then_i_see_the(:assessor_application_page, reference:)
-    expect(assessment.reload).to be_decline
+    and_the_decision_is_not_reversed
   end
 
   def given_there_is_an_application_form
@@ -98,8 +86,45 @@ RSpec.describe "Assessor reverse decision", type: :system do
     assessor_application_page.task_lists.last.click_on("Reverse decision")
   end
 
-  def when_i_confirm_the_reversal
+  def when_i_choose_to_reverse_the_decision
+    assessor_reverse_decision_page.submit_yes
+  end
+
+  def when_i_choose_not_to_reverse_the_decision
+    assessor_reverse_decision_page.submit_no
+  end
+
+  def when_i_submit_without_selecting_an_option
     assessor_reverse_decision_page.form.submit_button.click
+  end
+
+  def when_i_cancel_the_reversal
+    assessor_reverse_decision_page.form.cancel_link.click
+  end
+
+  def then_neither_radio_option_is_selected
+    expect(
+      assessor_reverse_decision_page.form.true_radio_item,
+    ).not_to be_checked
+    expect(
+      assessor_reverse_decision_page.form.false_radio_item,
+    ).not_to be_checked
+  end
+
+  def then_i_see_the_missing_answer_error
+    expect(assessor_reverse_decision_page.error_summary).to have_content(
+      "Select yes if you want to reverse this decision",
+    )
+  end
+
+  def and_the_decision_is_reversed
+    expect(application_form.reload.declined_at).to be_nil
+    expect(assessment.reload).to be_unknown
+  end
+
+  def and_the_decision_is_not_reversed
+    expect(application_form.reload.declined_at).to be_present
+    expect(assessment.reload).to be_decline
   end
 
   def application_form
