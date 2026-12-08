@@ -1691,6 +1691,23 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
           )
         end
       end
+
+      context "when the application has a pending decision review" do
+        let(:application_form) do
+          create(
+            :application_form,
+            :declined_with_decision_review_received,
+            :with_assessment,
+          )
+        end
+
+        it do
+          expect(subject).to include(
+            name: "Reverse decision",
+            status: :unavailable,
+          )
+        end
+      end
     end
 
     context "with decision review request" do
