@@ -71,7 +71,7 @@ module AssessorInterface
       @form =
         UnlinkOneLoginForm.new(
           unlink_one_login_form_params.merge(
-            teacher: application_form.teacher,
+            application_form:,
             user: current_staff,
           ),
         )
