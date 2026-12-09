@@ -46,46 +46,17 @@ class TeacherInterface::ApplicationFormViewObject
   end
 
   def task_list_sections
-    [
-      if requires_passport_as_identity_proof?
-        task_list_section(
-          :about_you,
-          %i[personal_information passport_document],
+    TeacherInterface::ApplicationFormTaskListViewObject
+      .new(application_form:)
+      .sections
+      .map do |section|
+        section.merge(
+          items:
+            section[:items].map do |item|
+              item.merge(link: task_list_item_link(item[:key]))
+            end,
         )
-      else
-        task_list_section(
-          :about_you,
-          %i[personal_information identification_document],
-        )
-      end,
-      task_list_section(:qualifications, %i[qualifications age_range subjects]),
-      unless application_form.created_under_old_regulations?
-        task_list_section(:english_language, %i[english_language])
-      end,
-      if needs_work_history
-        task_list_section(
-          :work_history,
-          [
-            :work_history,
-            (
-              if includes_prioritisation_features &&
-                   work_history_status_completed?
-                :other_england_work_history
-              end
-            ),
-          ].compact,
-        )
-      end,
-      if needs_written_statement || needs_registration_number
-        task_list_section(
-          :proof_of_recognition,
-          [
-            needs_registration_number ? :registration_number : nil,
-            needs_written_statement ? :written_statement : nil,
-          ].compact,
-        )
-      end,
-    ].compact
+      end
   end
 
   def completed_task_list_sections
@@ -269,35 +240,6 @@ class TeacherInterface::ApplicationFormViewObject
            to: :assessment,
            allow_nil: true
 
-  def task_list_section(key, item_keys)
-    {
-      title: I18n.t("application_form.tasks.sections.#{key}"),
-      items: task_list_items(item_keys),
-    }
-  end
-
-  def task_list_items(keys)
-    keys.map do |key|
-      {
-        name: task_list_item_name(key),
-        link: task_list_item_link(key),
-        status: task_list_item_status(key),
-      }
-    end
-  end
-
-  def task_list_item_name(key)
-    if key == :written_statement
-      if application_form.teaching_authority_provides_written_statement
-        I18n.t("application_form.tasks.items.written_statement.provide")
-      else
-        I18n.t("application_form.tasks.items.written_statement.upload")
-      end
-    else
-      I18n.t("application_form.tasks.items.#{key}")
-    end
-  end
-
   def task_list_item_link(key)
     case key
     when :identification_document
@@ -330,10 +272,6 @@ class TeacherInterface::ApplicationFormViewObject
         url_helpers.send("#{key}_teacher_interface_application_form_path")
       end
     end
-  end
-
-  def task_list_item_status(key)
-    application_form.send("#{key}_status")
   end
 
   def assessment_declined_reasons

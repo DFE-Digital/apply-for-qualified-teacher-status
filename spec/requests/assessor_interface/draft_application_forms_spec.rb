@@ -23,6 +23,7 @@ RSpec.describe "Assessor Interface - Draft Applications", type: :request do
       %i[get assessor_interface_draft_application_forms_path ok],
       %i[get assessor_interface_draft_application_form_path ok],
       %i[get timeline_assessor_interface_draft_application_form_path ok],
+      %i[get task_assessor_interface_draft_application_form_path ok],
       %i[
         post
         filters_apply_assessor_interface_draft_application_forms_path
@@ -36,12 +37,15 @@ RSpec.describe "Assessor Interface - Draft Applications", type: :request do
     ].each do |verb, route, expected_status|
       context "for #{route}" do
         let(:path) do
-          if route.in?(
-               %i[
-                 assessor_interface_draft_application_form_path
-                 timeline_assessor_interface_draft_application_form_path
-               ],
-             )
+          if route == :task_assessor_interface_draft_application_form_path
+            draft.update!(personal_information_status: "in_progress")
+            public_send(route, draft, task: :personal_information)
+          elsif route.in?(
+                %i[
+                  assessor_interface_draft_application_form_path
+                  timeline_assessor_interface_draft_application_form_path
+                ],
+              )
             public_send(route, draft)
           else
             public_send(route)
@@ -80,6 +84,33 @@ RSpec.describe "Assessor Interface - Draft Applications", type: :request do
           public_send(verb, path, params: request_params)
 
           expect(response).to have_http_status(:forbidden)
+        end
+      end
+    end
+
+    describe "access after submission" do
+      before { draft.update!(personal_information_status: "in_progress") }
+
+      {
+        show: :assessor_interface_draft_application_form_path,
+        timeline: :timeline_assessor_interface_draft_application_form_path,
+        task: :task_assessor_interface_draft_application_form_path,
+      }.each do |page, route|
+        it "returns 404 for the #{page} URL after submission even if the stage is still draft" do
+          path =
+            if page == :task
+              public_send(route, draft, task: :personal_information)
+            else
+              public_send(route, draft)
+            end
+
+          get path
+          expect(response).to have_http_status(:ok)
+
+          draft.update!(submitted_at: Time.current)
+
+          get path
+          expect(response).to have_http_status(:not_found)
         end
       end
     end

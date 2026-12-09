@@ -10,6 +10,10 @@ module PageObjects
       element :main_content, "main"
       element :heading, "h1"
       element :overview_heading, "#app-application-overview h2"
+      element :task_list_heading, "#app-applicant-task-list h2"
+      sections :task_lists,
+               GovukTaskList,
+               "#app-applicant-task-list .govuk-task-list"
       section :summary_list,
               GovukSummaryList,
               "#app-application-overview .govuk-summary-list"
@@ -17,6 +21,16 @@ module PageObjects
       elements :delete_controls,
                "main a, main button",
                text: "Delete application"
+
+      def task(title)
+        task_lists
+          .flat_map(&:items)
+          .find { |item| item.name_and_hint.text == title }
+      end
+
+      def open_task(title)
+        task(title).name_and_hint.link.click
+      end
     end
   end
 end

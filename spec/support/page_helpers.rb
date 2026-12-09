@@ -39,6 +39,11 @@ module PageHelpers
       PageObjects::AssessorInterface::DraftApplication.new
   end
 
+  def assessor_draft_application_task_page
+    @assessor_draft_application_task_page ||=
+      PageObjects::AssessorInterface::DraftApplicationTask.new
+  end
+
   def assessor_feedback_submissions_page
     @assessor_feedback_submissions_page ||=
       PageObjects::AssessorInterface::FeedbackSubmissions.new
