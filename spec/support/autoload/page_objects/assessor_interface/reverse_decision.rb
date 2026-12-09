@@ -8,6 +8,7 @@ module PageObjects
       section :error_summary, GovukErrorSummary, ".govuk-error-summary"
 
       section :form, "form" do
+        element :question_legend, "fieldset legend h1"
         element :true_radio_item,
                 "#assessor-interface-reverse-decision-form-reverse-true-field",
                 visible: false
