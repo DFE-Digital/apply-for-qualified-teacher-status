@@ -5,8 +5,7 @@
   <%= f.govuk_error_summary %>
 
   <%= f.govuk_radio_buttons_fieldset :reverse,
-                                     legend: { text: "Are you sure you want to reverse this decision?", size: "l", tag: "h1" },
-                                     hint: { text: "This will require the application to be reassessed. The applicant will not be informed of the reversal and any draft applications will be deleted." } do %>
+                                     legend: { size: "l", tag: "h1" } do %>
     <%= f.govuk_radio_button :reverse, :true, link_errors: true %>
     <%= f.govuk_radio_button :reverse, :false %>
   <% end %>

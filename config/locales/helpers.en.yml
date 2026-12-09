@@ -26,6 +26,8 @@ en:
         release_comment: Briefly explain why you are removing the on hold flag from this application.
       assessor_interface_filter_form:
         reference: "Example: 210245"
+      assessor_interface_reverse_decision_form:
+        reverse: This will require the application to be reassessed. The applicant will not be informed of the reversal and any draft applications will be deleted.
       assessor_interface_sla_filter_form:
         breach_statuses: Select all that apply
         country_groupings: Select all that apply
@@ -488,6 +490,8 @@ en:
         complete_date: Change qualification completed date (optional)
         certificate_date: Change qualification awarded date (optional)
         teaching_qualification_part_of_degree: Change if qualification is part of their bachelor’s degree (optional)
+      assessor_interface_reverse_decision_form:
+        reverse: Are you sure you want to reverse this decision?
       assessor_interface_select_work_histories_form:
         work_history_ids: Schools
       assessor_interface_suitability_record_form:
