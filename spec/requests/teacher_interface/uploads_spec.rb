@@ -17,6 +17,31 @@ RSpec.describe "Teacher Interface - Uploads", type: :request do
 
     let(:params) { { button: "save_and_return" } }
 
+    %w[save_and_continue save_and_return].each do |button|
+      context "with an invalid attachment and #{button}" do
+        let(:params) do
+          {
+            button:,
+            teacher_interface_upload_form: {
+              original_attachment:
+                Rack::Test::UploadedFile.new(
+                  file_fixture("upload.txt"),
+                  "text/plain",
+                ),
+            },
+          }
+        end
+
+        it "renders the upload form without persisting the file" do
+          expect { perform }.not_to(
+            change { [Upload.count, ActiveStorage::Blob.count] },
+          )
+
+          expect(response).to have_http_status(422)
+        end
+      end
+    end
+
     context "with a further-information document" do
       let(:application_form) do
         create(

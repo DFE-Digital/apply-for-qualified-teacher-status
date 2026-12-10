@@ -13,6 +13,8 @@ class TeacherInterface::UploadForm < TeacherInterface::BaseForm
   attr_reader :timeout_error
 
   def save(validate:)
+    return false if !validate && invalid?(:save_and_return)
+
     super(validate:)
   rescue Faraday::ConnectionFailed, Faraday::TimeoutError, Timeout::Error
     @timeout_error = true
