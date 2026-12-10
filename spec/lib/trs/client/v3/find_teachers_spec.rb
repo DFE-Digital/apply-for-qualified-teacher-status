@@ -66,6 +66,56 @@ RSpec.describe TRS::Client::V3::FindTeachers do
       )
     end
 
+    it { expect { call }.to raise_error(Faraday::ServerError) }
+  end
+
+  context "with a successful empty response" do
+    before do
+      stub_request(
+        :get,
+        "https://test-teacher-qualifications-api.education.gov.uk/v3/teachers?#{request_params.to_query}",
+      ).to_return(
+        status: 200,
+        body: { results: [] }.to_json,
+        headers: {
+          "Content-Type" => "application/json",
+        },
+      )
+    end
+
     it { is_expected.to eq([]) }
+  end
+
+  context "with a redirect response" do
+    before do
+      stub_request(
+        :get,
+        "https://test-teacher-qualifications-api.education.gov.uk/v3/teachers?#{request_params.to_query}",
+      ).to_return(
+        status: 302,
+        body: { results: [] }.to_json,
+        headers: {
+          "Content-Type" => "application/json",
+        },
+      )
+    end
+
+    it do
+      expect { call }.to raise_error(
+        described_class::UnsuccessfulResponseError,
+        "TRS teacher search failed (HTTP 302)",
+      )
+    end
+  end
+
+  context "when the request times out" do
+    before do
+      stub_request(
+        :get,
+        "https://test-teacher-qualifications-api.education.gov.uk/v3/teachers?#{request_params.to_query}",
+      ).to_timeout
+    end
+
+    it { expect { call }.to raise_error(Faraday::ConnectionFailed) }
   end
 end
