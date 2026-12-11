@@ -1,0 +1,15 @@
+<% title = t("helpers.legend.assessor_interface_delete_draft_application_form.confirm") %>
+<% content_for :page_title, title_with_error_prefix(title, error: @form.errors.any?) %>
+<% content_for :back_link_url, assessor_interface_draft_application_form_path(@application_form) %>
+
+<%= form_with model: @form, url: assessor_interface_draft_application_form_path(@application_form), method: :delete do |f| %>
+  <%= f.govuk_error_summary %>
+
+  <%= f.govuk_collection_radio_buttons :confirm,
+                                      [OpenStruct.new(id: :true, name: "Yes"), OpenStruct.new(id: :false, name: "No")],
+                                      :id,
+                                      :name,
+                                      legend: { size: "l", tag: "h1" } %>
+
+  <%= f.govuk_submit %>
+<% end %>

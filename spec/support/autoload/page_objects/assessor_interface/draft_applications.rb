@@ -8,6 +8,7 @@ module PageObjects
       section :header, PageHeader, "body"
 
       element :heading, "h1"
+      element :success_banner, ".govuk-notification-banner--success"
       element :email_label, "label"
       element :email, "input[type=text]"
       element :search, "button", text: "Search", exact_text: true

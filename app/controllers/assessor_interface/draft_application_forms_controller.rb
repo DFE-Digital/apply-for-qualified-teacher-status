@@ -30,6 +30,61 @@ module AssessorInterface
       @task = @view_object.find_task!(params[:task])
     end
 
+    def delete
+      authorize [:assessor_interface, application_form], :destroy?
+      @form = DeleteDraftApplicationForm.new(application_form:)
+    end
+
+    def destroy
+      authorize [:assessor_interface, application_form], :destroy?
+      @form =
+        DeleteDraftApplicationForm.new(
+          delete_form_params.merge(application_form:),
+        )
+
+      if @form.save
+        if @form.confirm
+          redirect_to assessor_interface_draft_application_forms_path,
+                      flash: {
+                        success: t(".success"),
+                      }
+        else
+          redirect_to assessor_interface_draft_application_form_path(
+                        application_form,
+                      )
+        end
+      else
+        render :delete, status: :unprocessable_entity
+      end
+    rescue DeleteDraftApplicationForm::InvalidState
+      raise ActiveRecord::RecordNotFound
+    end
+
+    def edit_unlink_one_login
+      authorize [:assessor_interface, application_form], :edit_unlink_one_login?
+      @form = UnlinkOneLoginForm.new
+    end
+
+    def update_unlink_one_login
+      authorize [:assessor_interface, application_form],
+                :update_unlink_one_login?
+      @form =
+        UnlinkOneLoginForm.new(
+          unlink_one_login_form_params.merge(
+            application_form:,
+            user: current_staff,
+          ),
+        )
+
+      if @form.save
+        redirect_to assessor_interface_draft_application_form_path(
+                      application_form,
+                    )
+      else
+        render :edit_unlink_one_login, status: :unprocessable_entity
+      end
+    end
+
     def apply_filters
       session[:draft_filter_params] = params
         .require(:assessor_interface_draft_application_forms_filter_form)
@@ -44,6 +99,16 @@ module AssessorInterface
     end
 
     private
+
+    def delete_form_params
+      params.require(:assessor_interface_delete_draft_application_form).permit(
+        :confirm,
+      )
+    end
+
+    def unlink_one_login_form_params
+      params.require(:assessor_interface_unlink_one_login_form).permit(:confirm)
+    end
 
     def application_form
       @application_form ||=

@@ -6,12 +6,8 @@ module PageObjects
       set_url "/assessor/applications/{reference}/unlink_one_login"
 
       section :form, "form" do
-        element :true_radio_item,
-                "#assessor-interface-unlink-one-login-form-confirm-true-field",
-                visible: false
-        element :false_radio_item,
-                "#assessor-interface-unlink-one-login-form-confirm-field",
-                visible: false
+        element :true_radio_item, "input[value=true]", visible: false
+        element :false_radio_item, "input[value=false]", visible: false
 
         element :submit_button, ".govuk-button"
       end
