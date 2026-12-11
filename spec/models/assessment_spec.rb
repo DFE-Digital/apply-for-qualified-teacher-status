@@ -79,28 +79,30 @@ RSpec.describe Assessment, type: :model do
 
     it { is_expected.to be false }
 
-    context "with an award assessment" do
-      let(:assessment) { create(:assessment, :award, application_form:) }
-
-      it { is_expected.to be true }
-
-      context "when the application form is withdrawn" do
-        let(:application_form) { create(:application_form, :withdrawn) }
-
-        it { is_expected.to be false }
-      end
-    end
-
-    context "with a decline assessment" do
-      let(:assessment) { create(:assessment, :decline, application_form:) }
+    context "when the application form is awarded" do
+      let(:application_form) { create(:application_form, :awarded) }
 
       it { is_expected.to be true }
     end
 
-    context "when the application form is automatically declined" do
+    context "when the application form is declined" do
       let(:application_form) { create(:application_form, :declined) }
 
       it { is_expected.to be true }
+    end
+
+    context "when the application form is still being assessed" do
+      let(:application_form) do
+        create(:application_form, :assessment_in_progress)
+      end
+
+      it { is_expected.to be false }
+    end
+
+    context "when the application form is withdrawn" do
+      let(:application_form) { create(:application_form, :withdrawn) }
+
+      it { is_expected.to be false }
     end
   end
 

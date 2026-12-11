@@ -107,7 +107,7 @@ class Assessment < ApplicationRecord
   def can_rollback?
     return false if application_form.withdrawn?
 
-    completed? || automatically_declined?
+    application_form.completed_stage?
   end
 
   def decision_review_request_for_current_decline

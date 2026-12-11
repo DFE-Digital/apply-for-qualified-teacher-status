@@ -111,7 +111,12 @@ RSpec.describe "Assigning a verifier", type: :system do
     )
     @assessment.award!
     @assessment.update!(induction_required: false)
-    @application_form.update!(verifier:)
+    @application_form.update!(
+      verifier:,
+      awarded_at: Time.zone.now,
+      stage: "completed",
+      statuses: %w[awarded],
+    )
   end
 
   def given_i_can_request_trs_api
