@@ -74,6 +74,36 @@ RSpec.describe Assessment, type: :model do
     expect(assessment.unknown?).to be true
   end
 
+  describe "#can_rollback?" do
+    subject(:can_rollback?) { assessment.can_rollback? }
+
+    it { is_expected.to be false }
+
+    context "with an award assessment" do
+      let(:assessment) { create(:assessment, :award, application_form:) }
+
+      it { is_expected.to be true }
+
+      context "when the application form is withdrawn" do
+        let(:application_form) { create(:application_form, :withdrawn) }
+
+        it { is_expected.to be false }
+      end
+    end
+
+    context "with a decline assessment" do
+      let(:assessment) { create(:assessment, :decline, application_form:) }
+
+      it { is_expected.to be true }
+    end
+
+    context "when the application form is automatically declined" do
+      let(:application_form) { create(:application_form, :declined) }
+
+      it { is_expected.to be true }
+    end
+  end
+
   describe "#can_award?" do
     subject(:can_award?) { assessment.can_award? }
 
