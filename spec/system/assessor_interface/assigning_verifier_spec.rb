@@ -57,11 +57,7 @@ RSpec.describe "Assigning a verifier", type: :system do
 
     when_i_visit_the(:assessor_application_page, reference:)
     when_i_click_on_reverse_decision
-    when_i_visit_the(
-      :assessor_reverse_decision_page,
-      reference:,
-      assessment_id:,
-    )
+    then_i_see_the(:assessor_reverse_decision_page, reference:, assessment_id:)
     when_i_confirm_the_reversal
 
     when_i_visit_the(
@@ -115,7 +111,12 @@ RSpec.describe "Assigning a verifier", type: :system do
     )
     @assessment.award!
     @assessment.update!(induction_required: false)
-    @application_form.update!(verifier:)
+    @application_form.update!(
+      verifier:,
+      awarded_at: Time.zone.now,
+      stage: "completed",
+      statuses: %w[awarded],
+    )
   end
 
   def given_i_can_request_trs_api
@@ -166,7 +167,7 @@ RSpec.describe "Assigning a verifier", type: :system do
   end
 
   def when_i_confirm_the_reversal
-    assessor_reverse_decision_page.form.submit_button.click
+    assessor_reverse_decision_page.submit_yes
   end
 
   def when_i_click_on_overview_button

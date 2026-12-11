@@ -1618,7 +1618,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
     subject(:management_tasks) { view_object.management_tasks }
 
     let(:application_form) do
-      create(:application_form, :submitted, :with_assessment)
+      create(:application_form, :declined, :with_assessment)
     end
 
     let(:params) { { reference: application_form.reference } }
@@ -1688,6 +1688,35 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
                 link: [:withdraw, :assessor_interface, application_form],
               },
             ],
+          )
+        end
+      end
+
+      context "when the application has a pending decision review" do
+        let(:application_form) do
+          create(
+            :application_form,
+            :declined_with_decision_review_received,
+            :with_assessment,
+          )
+        end
+
+        it do
+          expect(subject).to include(
+            name: "Reverse decision",
+            status: :unavailable,
+          )
+        end
+      end
+
+      context "when there is no decision to reverse" do
+        let(:application_form) do
+          create(:application_form, :assessment_in_progress, :with_assessment)
+        end
+
+        it do
+          expect(subject).not_to include(
+            hash_including(name: "Reverse decision"),
           )
         end
       end
