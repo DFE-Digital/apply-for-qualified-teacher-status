@@ -33,7 +33,7 @@ class RollbackAssessment
       raise InvalidState, "The teacher has submitted a subsequent application."
     end
 
-    unless valid_assessment_state?
+    unless assessment.can_rollback?
       raise InvalidState, "The assessment is not in a state to be rolled back."
     end
   end
@@ -41,15 +41,6 @@ class RollbackAssessment
   def has_submitted_another_application_form?
     teacher.application_form != application_form &&
       teacher.application_form.submitted?
-  end
-
-  def valid_assessment_state?
-    assessment.award? || assessment.decline? ||
-      (assessment.unknown? && application_form.declined_at.present?) ||
-      (
-        assessment.request_further_information? &&
-          application_form.declined_at.present?
-      )
   end
 
   def update_assessment

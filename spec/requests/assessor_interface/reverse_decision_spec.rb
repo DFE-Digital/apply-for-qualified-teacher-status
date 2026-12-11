@@ -37,6 +37,19 @@ RSpec.describe "Assessor Interface - Reverse Decision", type: :request do
         expect(response).to have_http_status(:ok)
       end
     end
+
+    context "when the assessment cannot be rolled back" do
+      let(:application_form) do
+        create(:application_form, :assessment_in_progress)
+      end
+      let(:assessment) { create(:assessment, :unknown, application_form:) }
+
+      it "redirects to the application page" do
+        get_rollback
+
+        expect(response).to redirect_to(application_path)
+      end
+    end
   end
 
   describe "DELETE /assessor/applications/:reference/assessments/:assessment_id" do
@@ -72,6 +85,20 @@ RSpec.describe "Assessor Interface - Reverse Decision", type: :request do
         expect(response).to redirect_to(application_path)
         expect(assessment.reload).to be_unknown
         expect(application_form.reload.declined_at).to be_nil
+      end
+    end
+
+    context "when the assessment cannot be rolled back" do
+      let(:application_form) do
+        create(:application_form, :assessment_in_progress)
+      end
+      let(:assessment) { create(:assessment, :unknown, application_form:) }
+
+      it "redirects to the application page without rolling back" do
+        delete_assessment
+
+        expect(response).to redirect_to(application_path)
+        expect(assessment.reload).to be_unknown
       end
     end
   end

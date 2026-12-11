@@ -16,7 +16,7 @@ module AssessorInterface
 
     before_action :ensure_can_make_prioritisation_decision,
                   only: %i[edit_prioritisation update_prioritisation]
-    before_action :ensure_no_pending_decision_review, only: %i[rollback destroy]
+    before_action :ensure_can_rollback, only: %i[rollback destroy]
 
     def review
       @professional_standing_request =
@@ -173,8 +173,10 @@ module AssessorInterface
       redirect_to [:assessor_interface, application_form]
     end
 
-    def ensure_no_pending_decision_review
-      return unless application_form.pending_decision_review?
+    def ensure_can_rollback
+      if assessment.can_rollback? && !application_form.pending_decision_review?
+        return
+      end
 
       redirect_to [:assessor_interface, application_form]
     end

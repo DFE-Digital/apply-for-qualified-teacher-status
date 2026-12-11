@@ -66,7 +66,7 @@ class AssessorInterface::ApplicationFormsShowViewObject
          ).rollback?
         if application_form.pending_decision_review?
           { name: "Reverse decision", status: :unavailable }
-        else
+        elsif assessment.can_rollback?
           {
             name: "Reverse decision",
             link: [

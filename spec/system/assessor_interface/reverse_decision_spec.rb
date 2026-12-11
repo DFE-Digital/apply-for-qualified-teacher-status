@@ -29,6 +29,7 @@ RSpec.describe "Assessor reverse decision", type: :system do
     when_i_choose_to_reverse_the_decision
     then_i_see_the(:assessor_application_page, reference:)
     and_the_decision_is_reversed
+    and_i_do_not_see_the_reverse_decision_task
   end
 
   it "requires an answer before continuing" do
@@ -120,6 +121,10 @@ RSpec.describe "Assessor reverse decision", type: :system do
   def and_the_decision_is_reversed
     expect(application_form.reload.declined_at).to be_nil
     expect(assessment.reload).to be_unknown
+  end
+
+  def and_i_do_not_see_the_reverse_decision_task
+    expect(assessor_application_page).not_to have_content("Reverse decision")
   end
 
   def and_the_decision_is_not_reversed
