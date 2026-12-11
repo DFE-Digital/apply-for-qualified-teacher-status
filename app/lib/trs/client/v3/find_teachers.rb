@@ -23,9 +23,11 @@ class TRS::Client::V3::FindTeachers
         r.transform_keys { |key| key.underscore.to_sym }
       end
     else
-      []
+      raise UnsuccessfulResponseError,
+            "TRS teacher search failed (HTTP #{response.status})"
     end
-  rescue Faraday::Error
-    []
+  end
+
+  class UnsuccessfulResponseError < StandardError
   end
 end
