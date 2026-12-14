@@ -49,11 +49,16 @@ Rails.application.routes.draw do
 
     resources :draft_application_forms,
               path: "applications/drafts",
-              only: %i[index show],
+              only: %i[index show destroy],
               param: :reference do
       member do
+        get "delete"
         get "timeline"
         get "tasks/:task", to: "draft_application_forms#task", as: :task
+        get "unlink_one_login",
+            to: "draft_application_forms#edit_unlink_one_login"
+        post "unlink_one_login",
+             to: "draft_application_forms#update_unlink_one_login"
       end
 
       collection do

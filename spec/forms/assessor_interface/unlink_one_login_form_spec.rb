@@ -3,7 +3,7 @@
 require "rails_helper"
 
 RSpec.describe AssessorInterface::UnlinkOneLoginForm, type: :model do
-  subject(:form) { described_class.new(teacher:, user:, confirm:) }
+  subject(:form) { described_class.new(application_form:, user:, confirm:) }
 
   let(:application_form) { create(:application_form, :submitted, teacher:) }
   let(:teacher) { create(:teacher, gov_one_id: "gov-one-id-123") }
@@ -11,7 +11,7 @@ RSpec.describe AssessorInterface::UnlinkOneLoginForm, type: :model do
   let(:confirm) { true }
 
   describe "validations" do
-    it { is_expected.to validate_presence_of(:teacher) }
+    it { is_expected.to validate_presence_of(:application_form) }
     it { is_expected.to validate_presence_of(:user) }
 
     it "is valid when confirm is false" do

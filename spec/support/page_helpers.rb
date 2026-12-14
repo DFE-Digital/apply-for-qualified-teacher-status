@@ -44,6 +44,16 @@ module PageHelpers
       PageObjects::AssessorInterface::DraftApplicationTask.new
   end
 
+  def assessor_delete_draft_application_page
+    @assessor_delete_draft_application_page ||=
+      PageObjects::AssessorInterface::DeleteDraftApplication.new
+  end
+
+  def assessor_edit_draft_unlink_one_login_page
+    @assessor_edit_draft_unlink_one_login_page ||=
+      PageObjects::AssessorInterface::EditDraftUnlinkOneLogin.new
+  end
+
   def assessor_feedback_submissions_page
     @assessor_feedback_submissions_page ||=
       PageObjects::AssessorInterface::FeedbackSubmissions.new

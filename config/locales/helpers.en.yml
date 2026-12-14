@@ -2,6 +2,8 @@ en:
   helpers:
     caption: {}
     hint:
+      assessor_interface_delete_draft_application_form:
+        confirm: The applicant will need to create a new application if they want to apply for QTS. Deleting the draft application cannot be undone. The applicant will not be notified.
       assessor_interface_application_form_name_form:
         given_names: Type the updated given names in the text box below
         family_name: Type the updated family name in the text box below
@@ -454,6 +456,8 @@ en:
           suitability: "Example: We declined this QTS application as you already have another application in progress."
           text: "Example: The right-hand section of your teaching qualification document is missing, please take a new image and upload it."
     legend:
+      assessor_interface_delete_draft_application_form:
+        confirm: Are you sure you want to delete this draft application?
       assessor_interface_assessment_recommendation_form:
         confirmation: Confirmation
       assessor_interface_assessment_section_form:

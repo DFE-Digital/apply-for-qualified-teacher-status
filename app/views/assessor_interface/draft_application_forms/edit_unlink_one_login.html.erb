@@ -1,0 +1,6 @@
+<% content_for :back_link_url, assessor_interface_draft_application_form_path(@application_form) %>
+
+<%= render "shared/assessor_interface/unlink_one_login_form",
+           form: @form,
+           url: unlink_one_login_assessor_interface_draft_application_form_path(@application_form),
+           cancel_path: assessor_interface_draft_application_form_path(@application_form) %>

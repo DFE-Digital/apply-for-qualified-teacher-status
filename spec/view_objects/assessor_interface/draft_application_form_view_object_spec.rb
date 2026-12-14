@@ -5,6 +5,8 @@ require "rails_helper"
 RSpec.describe AssessorInterface::DraftApplicationFormViewObject do
   subject(:view_object) { described_class.new(application_form:) }
 
+  let(:current_staff) { build(:staff) }
+
   let(:application_form) do
     build(
       :application_form,
@@ -74,7 +76,7 @@ RSpec.describe AssessorInterface::DraftApplicationFormViewObject do
 
   describe "#summary_rows" do
     it "presents draft details without editing actions" do
-      expect(view_object.summary_rows).to eq(
+      expect(view_object.summary_rows(current_staff:)).to eq(
         [
           { key: { text: "Name" }, value: { text: "Not provided" } },
           { key: { text: "Country trained in" }, value: { text: "France" } },
@@ -100,7 +102,7 @@ RSpec.describe AssessorInterface::DraftApplicationFormViewObject do
         family_name: "Applicant",
       )
 
-      expect(view_object.summary_rows.first).to eq(
+      expect(view_object.summary_rows(current_staff:).first).to eq(
         key: {
           text: "Name",
         },
@@ -113,12 +115,47 @@ RSpec.describe AssessorInterface::DraftApplicationFormViewObject do
     it "shows a linked account without displaying the One Login identifier" do
       application_form.teacher.gov_one_id = "example-one-login-subject"
 
-      expect(view_object.summary_rows[3]).to eq(
+      expect(view_object.summary_rows(current_staff:)[3]).to eq(
         key: {
           text: "GOV.UK One Login",
         },
         value: {
           text: "Linked",
+        },
+      )
+    end
+
+    %i[assess_permission verify_permission].each do |permission|
+      it "adds a One Login Change link for linked accounts with #{permission}" do
+        current_staff.public_send("#{permission}=", true)
+        application_form.teacher.gov_one_id = "example-one-login-subject"
+
+        expect(view_object.summary_rows(current_staff:)[3]).to eq(
+          key: {
+            text: "GOV.UK One Login",
+          },
+          value: {
+            text: "Linked",
+          },
+          actions: [
+            {
+              visually_hidden_text: "GOV.UK One Login",
+              href: "/assessor/applications/drafts/0000123/unlink_one_login",
+            },
+          ],
+        )
+      end
+    end
+
+    it "does not add a Change link to an unlinked account even with permission" do
+      current_staff.assess_permission = true
+
+      expect(view_object.summary_rows(current_staff:)[3]).to eq(
+        key: {
+          text: "GOV.UK One Login",
+        },
+        value: {
+          text: "Unlinked",
         },
       )
     end

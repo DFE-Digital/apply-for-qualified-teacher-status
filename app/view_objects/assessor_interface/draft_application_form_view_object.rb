@@ -19,7 +19,7 @@ class AssessorInterface::DraftApplicationFormViewObject
     pluralize([application_form.days_until_expired, 0].max, "day")
   end
 
-  def summary_rows
+  def summary_rows(current_staff:)
     [
       [I18n.t("application_form.summary.name"), name],
       [
@@ -33,6 +33,7 @@ class AssessorInterface::DraftApplicationFormViewObject
       [
         I18n.t("application_form.summary.gov_uk_one_login"),
         application_form.teacher.gov_one_id.present? ? "Linked" : "Unlinked",
+        one_login_actions(current_staff),
       ],
       [
         I18n.t("application_form.summary.draft_created"),
@@ -46,7 +47,9 @@ class AssessorInterface::DraftApplicationFormViewObject
         I18n.t("application_form.summary.reference"),
         application_form.reference,
       ],
-    ].map { |key, value| { key: { text: key }, value: { text: value } } }
+    ].map do |key, value, actions|
+      { key: { text: key }, value: { text: value }, actions: }.compact
+    end
   end
 
   def task_list_sections
@@ -107,4 +110,29 @@ class AssessorInterface::DraftApplicationFormViewObject
   private
 
   attr_reader :application_form
+
+  def one_login_actions(current_staff)
+    unless application_form.teacher.gov_one_id.present? &&
+             AssessorInterface::ApplicationFormPolicy.new(
+               current_staff,
+               application_form,
+             ).edit_unlink_one_login?
+      return
+    end
+
+    [
+      {
+        visually_hidden_text:
+          I18n.t("application_form.summary.gov_uk_one_login"),
+        href:
+          Rails
+            .application
+            .routes
+            .url_helpers
+            .unlink_one_login_assessor_interface_draft_application_form_path(
+            application_form,
+          ),
+      },
+    ]
+  end
 end

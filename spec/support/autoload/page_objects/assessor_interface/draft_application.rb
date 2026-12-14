@@ -31,6 +31,22 @@ module PageObjects
       def open_task(title)
         task(title).name_and_hint.link.click
       end
+
+      def open_delete_confirmation
+        delete_controls.first.click
+      end
+
+      def open_unlink_one_login
+        one_login_row.actions.link.click
+      end
+
+      def one_login_row
+        summary_list.find_row(key: "GOV.UK One Login")
+      end
+
+      def open_history
+        summary_list.find_row(key: "Application history").value.click_link
+      end
     end
   end
 end
