@@ -12,6 +12,15 @@ module AssessorInterface
     def index
       @view_object = FeedbackSubmissionsIndexViewObject.new(params:, session:)
 
+      ExportAudit.create!(
+        export_type: :feedback_submissions,
+        exported_by: current_staff,
+        filter_params:
+          (
+            session[:feedback_submissions_filter_params] || {}
+          ).with_indifferent_access,
+      )
+
       set_csv_headers(
         filename: "feedback-submissions-#{Time.current.iso8601}.csv",
       )
