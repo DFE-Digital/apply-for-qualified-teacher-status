@@ -13,12 +13,14 @@ module UploadableForm
     attribute :written_in_english, :boolean
     validates :written_in_english,
               inclusion: [true, false],
-              if: -> { document&.translatable? }
+              if: -> { document&.translatable? },
+              except_on: :save_and_return
     validates :written_in_english,
               absence: true,
-              unless: -> { document&.translatable? }
+              unless: -> { document&.translatable? },
+              except_on: :save_and_return
 
-    validate :attachments_present
+    validate :attachments_present, except_on: :save_and_return
   end
 
   def create_uploads!
