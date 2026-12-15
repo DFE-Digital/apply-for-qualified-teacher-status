@@ -22,5 +22,9 @@
 class ExportAudit < ApplicationRecord
   belongs_to :exported_by, class_name: "Staff"
 
-  enum :export_type, { application_forms: "application_forms" }
+  enum :export_type,
+       {
+         application_forms: "application_forms",
+         feedback_submissions: "feedback_submissions",
+       }
 end
