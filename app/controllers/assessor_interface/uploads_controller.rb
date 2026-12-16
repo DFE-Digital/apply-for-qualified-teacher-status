@@ -11,7 +11,7 @@ module AssessorInterface
     before_action { authenticate_or_redirect(:staff) }
 
     def show
-      authorize %i[assessor_interface application_form]
+      authorize [:assessor_interface, document.application_form]
 
       if upload.safe_to_link?
         send_blob_stream(upload.attachment, disposition: :inline)
