@@ -285,14 +285,12 @@ RSpec.describe TeacherInterface::UploadForm, type: :model do
 
         context "when PDF inspection reports encryption" do
           let(:error) { :encrypted_pdf }
-          let(:validator) do
-            described_class
-              .validators_on(attribute)
-              .find { |candidate| candidate.is_a?(FileUploadValidator) }
-          end
+          let(:status) { instance_double(Process::Status, success?: true) }
 
           before do
-            allow(validator).to receive(:`).and_return("Encrypted: yes\n")
+            allow(Open3).to receive(:capture2).and_return(
+              ["Encrypted: yes\n", status],
+            )
           end
 
           it_behaves_like "rejecting the supplied attachment"
