@@ -53,10 +53,14 @@ jobs:
           snyk-token: ${{ secrets.SNYK_TOKEN }}
           max-cache: true
 
-  rspec_system:
-    name: Rspec System
+  rspec_system_shards:
+    name: Rspec System (${{ matrix.shard }})
     runs-on: ubuntu-latest
     if: github.event_name != 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
 
     services:
       postgres:
@@ -90,52 +94,108 @@ jobs:
         run: bin/rails db:test:prepare
 
       - name: Run DfE Analytics
+        if: strategy.job-index == 0
         run: bin/bundle exec rails dfe:analytics:check
 
       - name: Run tests
-        run: bundle exec rspec spec/system --format documentation --tag ~smoke_test
+        shell: bash
+        env:
+          SHARD: ${{ strategy.job-index }}
+          SHARD_COUNT: ${{ strategy.job-total }}
+        run: |
+          find spec/system -name '*_spec.rb' |
+            sort |
+            awk -v n="$SHARD_COUNT" -v i="$SHARD" 'NR % n == i' > "$RUNNER_TEMP/shard-specs.txt"
+
+          mapfile -t files < "$RUNNER_TEMP/shard-specs.txt"
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No spec files in shard $SHARD"
+            exit 1
+          fi
+
+          bundle exec rspec "${files[@]}" --format documentation --tag ~smoke_test
+
+  rspec_system:
+    name: Rspec System
+    needs: rspec_system_shards
+    runs-on: ubuntu-latest
+    if: always() && github.event_name != 'workflow_dispatch'
+
+    steps:
+      - name: Check all shards passed
+        env:
+          SHARDS_RESULT: ${{ needs.rspec_system_shards.result }}
+        run: test "$SHARDS_RESULT" = "success"
+
+  rspec_other_shards:
+    name: Rspec Other (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-retries 5
+          --health-timeout 5s
+
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/apply_for_qts_test
+      RAILS_ENV: test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Prepare application environment
+        uses: ./.github/actions/prepare-app-env
+
+      - name: Build frontend
+        run: yarn build && yarn build:css
+
+      - name: Setup DB
+        run: bin/rails db:test:prepare
+
+      - name: Run tests
+        shell: bash
+        env:
+          SHARD: ${{ strategy.job-index }}
+          SHARD_COUNT: ${{ strategy.job-total }}
+        run: |
+          find spec/lib spec/forms spec/models spec/view_objects spec/components spec/controllers spec/policies spec/helpers spec/validators spec/jobs spec/mailers spec/views spec/requests spec/services -name '*_spec.rb' |
+            sort |
+            awk -v n="$SHARD_COUNT" -v i="$SHARD" 'NR % n == i' > "$RUNNER_TEMP/shard-specs.txt"
+
+          mapfile -t files < "$RUNNER_TEMP/shard-specs.txt"
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No spec files in shard $SHARD"
+            exit 1
+          fi
+
+          bundle exec rspec "${files[@]}" --format documentation
 
   rspec_other:
     name: Rspec Other
+    needs: rspec_other_shards
     runs-on: ubuntu-latest
-    if: github.event_name != 'workflow_dispatch'
-
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_USER: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-retries 5
-          --health-timeout 5s
-
-    env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/apply_for_qts_test
-      RAILS_ENV: test
+    if: always() && github.event_name != 'workflow_dispatch'
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Prepare application environment
-        uses: ./.github/actions/prepare-app-env
-
-      - name: Build frontend
-        run: yarn build && yarn build:css
-
-      - name: Setup DB
-        run: bin/rails db:test:prepare
-
-      - name: Run DfE Analytics
-        run: bin/bundle exec rails dfe:analytics:check
-
-      - name: Run tests
-        run: bundle exec rspec spec/lib spec/forms spec/models spec/view_objects spec/components spec/controllers spec/policies spec/helpers spec/validators spec/jobs spec/mailers spec/views spec/requests spec/services --format documentation
+      - name: Check all shards passed
+        env:
+          SHARDS_RESULT: ${{ needs.rspec_other_shards.result }}
+        run: test "$SHARDS_RESULT" = "success"
 
   brakeman:
     name: Brakeman
