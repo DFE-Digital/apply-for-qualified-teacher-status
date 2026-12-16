@@ -19,6 +19,7 @@ jobs:
   restore:
     name: PostgreSQL Restore
     runs-on: ubuntu-latest
+    concurrency: deploy_${{ inputs.environment }}
 
     environment:
       name: ${{ inputs.environment }}
@@ -38,7 +39,7 @@ jobs:
       - name: Derive PostgreSQL resource names
         id: derive_names
         shell: bash
-        run: make postgres-tools-action-inputs CONFIG="${DEPLOY_ENV}" >> "$GITHUB_OUTPUT"
+        run: make -s ${DEPLOY_ENV} postgres-tools-action-inputs >> "$GITHUB_OUTPUT"
 
       - uses: DFE-Digital/github-actions/postgres-tools@master
         with:

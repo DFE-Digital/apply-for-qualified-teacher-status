@@ -17,6 +17,7 @@ jobs:
   backup:
     name: PostgreSQL Backup
     runs-on: ubuntu-latest
+    concurrency: deploy_${{ inputs.environment }}
 
     environment:
       name: ${{ inputs.environment || 'production' }}
@@ -36,7 +37,7 @@ jobs:
       - name: Derive PostgreSQL resource names
         id: derive_names
         shell: bash
-        run: make -s ${{ env.DEPLOY_ENV }} postgres-tools-action-inputs >> "$GITHUB_OUTPUT"
+        run: make -s ${DEPLOY_ENV} postgres-tools-action-inputs >> "$GITHUB_OUTPUT"
 
       - uses: DFE-Digital/github-actions/postgres-tools@3186-pod-backup-make-generic
         with:
