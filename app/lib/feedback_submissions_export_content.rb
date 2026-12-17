@@ -13,7 +13,15 @@ class FeedbackSubmissionsExportContent
       [
         feedback_submission.id.to_s.rjust(4, "0"),
         feedback_submission.application_status&.humanize,
-        feedback_submission.overall_experience&.humanize,
+        I18n.t(
+          feedback_submission.overall_experience,
+          scope: %i[
+            helpers
+            label
+            feedback_submission_form
+            overall_experience_options
+          ],
+        ),
         escape_formula(feedback_submission.comment),
         feedback_submission.submitted_at&.strftime("%Y-%m-%d"),
         feedback_submission.submitted_at&.strftime("%H:%M:%S"),
