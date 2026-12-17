@@ -3,10 +3,54 @@
 require "rails_helper"
 
 RSpec.describe "Assessor verifying references", type: :system do
-  before do
-    given_i_am_authorized_as_an_admin_user
-    given_there_is_an_application_form_with_reference_request
+  let(:application_form) do
+    create(
+      :application_form,
+      :submitted,
+      statuses: %w[waiting_on_reference received_reference],
+    )
   end
+
+  let(:work_history) do
+    create(
+      :work_history,
+      :completed,
+      application_form:,
+      contact_job: "Headteacher",
+      contact_name: "John Smith",
+      school_name: "School",
+    )
+  end
+
+  let(:assessment) do
+    create(
+      :assessment,
+      :with_professional_standing_request,
+      :verify,
+      application_form:,
+    )
+  end
+
+  let!(:reference_request) do
+    create(
+      :requested_reference_request,
+      assessment:,
+      work_history:,
+      contact_response: true,
+      dates_response: true,
+      hours_response: true,
+      children_response: true,
+      lessons_response: true,
+      reports_response: true,
+      misconduct_response: false,
+      satisfied_response: true,
+    )
+  end
+
+  let(:reference) { application_form.reference }
+  let(:assessment_id) { assessment.id }
+
+  before { given_i_am_authorized_as_an_admin_user }
 
   it "does not allow any access if user is archived" do
     given_i_am_authorized_as_an_archived_admin_user
@@ -144,10 +188,6 @@ RSpec.describe "Assessor verifying references", type: :system do
   end
 
   private
-
-  def given_there_is_an_application_form_with_reference_request
-    application_form
-  end
 
   def given_the_reference_request_is_received
     reference_request.received!
@@ -297,58 +337,5 @@ RSpec.describe "Assessor verifying references", type: :system do
 
   def reference_request_task_item
     assessor_reference_requests_page.task_list.sections.first.items.first
-  end
-
-  def application_form
-    @application_form ||=
-      begin
-        application_form =
-          create(
-            :application_form,
-            :submitted,
-            statuses: %w[waiting_on_reference received_reference],
-          )
-        work_history =
-          create(
-            :work_history,
-            :completed,
-            application_form:,
-            contact_job: "Headteacher",
-            contact_name: "John Smith",
-            school_name: "School",
-          )
-        assessment =
-          create(
-            :assessment,
-            :with_professional_standing_request,
-            :verify,
-            application_form:,
-          )
-        create(:assessment_section, :passed, assessment:)
-        create(
-          :requested_reference_request,
-          assessment:,
-          work_history:,
-          contact_response: true,
-          dates_response: true,
-          hours_response: true,
-          children_response: true,
-          lessons_response: true,
-          reports_response: true,
-          misconduct_response: false,
-          satisfied_response: true,
-        )
-        application_form
-      end
-  end
-
-  delegate :reference, to: :application_form
-
-  def assessment_id
-    application_form.assessment.id
-  end
-
-  def reference_request
-    application_form.assessment.reference_requests.first
   end
 end
