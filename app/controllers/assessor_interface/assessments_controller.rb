@@ -16,6 +16,7 @@ module AssessorInterface
 
     before_action :ensure_can_make_prioritisation_decision,
                   only: %i[edit_prioritisation update_prioritisation]
+    before_action :ensure_can_rollback, only: %i[rollback destroy]
 
     def review
       @professional_standing_request =
@@ -73,6 +74,7 @@ module AssessorInterface
     end
 
     def rollback
+      @form = ReverseDecisionForm.new(assessment:)
     end
 
     def edit_prioritisation
@@ -107,8 +109,19 @@ module AssessorInterface
     end
 
     def destroy
-      RollbackAssessment.call(assessment:, user: current_staff)
-      redirect_to [:assessor_interface, application_form]
+      @form =
+        ReverseDecisionForm.new(
+          assessment:,
+          user: current_staff,
+          reverse:
+            params.dig(:assessor_interface_reverse_decision_form, :reverse),
+        )
+
+      if @form.save
+        redirect_to [:assessor_interface, application_form]
+      else
+        render :rollback, status: :unprocessable_entity
+      end
     rescue RollbackAssessment::InvalidState => e
       flash[:warning] = e.message
       render :rollback, status: :unprocessable_entity
@@ -156,6 +169,14 @@ module AssessorInterface
 
     def ensure_can_make_prioritisation_decision
       return if @assessment.can_update_prioritisation_decision?
+
+      redirect_to [:assessor_interface, application_form]
+    end
+
+    def ensure_can_rollback
+      if assessment.can_rollback? && !application_form.pending_decision_review?
+        return
+      end
 
       redirect_to [:assessor_interface, application_form]
     end

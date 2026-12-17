@@ -104,6 +104,12 @@ class Assessment < ApplicationRecord
     award? || decline?
   end
 
+  def can_rollback?
+    return false if application_form.withdrawn?
+
+    application_form.completed_stage?
+  end
+
   def decision_review_request_for_current_decline
     @decision_review_request_for_current_decline ||=
       decision_review_requests.find_by(
@@ -450,5 +456,9 @@ class Assessment < ApplicationRecord
         request_further_information? &&
           latest_further_information_requests_passed?
       )
+  end
+
+  def automatically_declined?
+    application_form.declined? && !decline?
   end
 end
