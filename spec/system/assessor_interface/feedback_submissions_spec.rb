@@ -173,7 +173,7 @@ RSpec.describe "Assessor service feedback", type: :system do
   def and_i_see_the_feedback_details
     expect(summary_value("ID")).to eq(formatted_id(@newest))
     expect(summary_value("Status")).to eq("Application submitted")
-    expect(summary_value("Rating")).to eq("Highly satisfied")
+    expect(summary_value("Rating")).to eq("Very satisfied")
     expect(summary_value("Submitted on")).to eq("15/01/2024\n14:30")
     expect(assessor_feedback_submission_page.comments).to have_text(
       "The newest feedback",

@@ -17,7 +17,7 @@
 
   <% summary_list.with_row do |row| %>
     <% row.with_key { "Rating" } %>
-    <% row.with_value { @feedback_submission.overall_experience&.humanize } %>
+    <% row.with_value { t(@feedback_submission.overall_experience, scope: %i[helpers label feedback_submission_form overall_experience_options]) } %>
   <% end %>
 
   <% summary_list.with_row do |row| %>

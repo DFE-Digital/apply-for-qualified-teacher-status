@@ -265,8 +265,8 @@ en:
           unsuccessful: "My application was unsuccessful"
           not_an_applicant: "I'm not an applicant"
         overall_experience_options:
-          highly_satisfied: "Highly satisfied"
-          somewhat_satisfied: "Somewhat satisfied"
+          highly_satisfied: "Very satisfied"
+          somewhat_satisfied: "Satisfied"
           neither_satisfied_nor_dissatisfied: "Neither satisfied nor dissatisfied"
           dissatisfied: "Dissatisfied"
           very_dissatisfied: "Very dissatisfied"

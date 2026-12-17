@@ -38,7 +38,7 @@ RSpec.describe FeedbackSubmissionsExportContent do
         [
           "0123",
           "Not started",
-          "Highly satisfied",
+          "Very satisfied",
           "Great service",
           "2023-01-01",
           "12:00:00",
