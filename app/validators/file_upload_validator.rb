@@ -49,16 +49,16 @@ class FileUploadValidator < ActiveModel::EachValidator
   end
 
   def validate_pdf_not_encrypted(record, attribute, uploaded_file)
-    output =
+    output, error =
       begin
-        Open3.capture2("pdfinfo", uploaded_file.path, err: File::NULL).first
+        Open3.capture3("pdfinfo", uploaded_file.path).first(2)
       rescue Errno::ENOENT
-        ""
+        ["", ""]
       end
     is_encrypted =
       output.lines.any? do |line|
         line.starts_with?("Encrypted") && line.include?("yes")
-      end
+      end || error.include?("Incorrect password")
 
     record.errors.add attribute, :encrypted_pdf if is_encrypted
   end
