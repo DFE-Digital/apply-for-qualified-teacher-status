@@ -13,6 +13,7 @@ module "postgres" {
   use_azure                = var.deploy_azure_backing_services
   azure_sku_name           = var.postgres_flexible_server_sku
   azure_enable_monitoring  = var.enable_monitoring
+  alert_window_size        = var.alert_window_size
   azure_extensions         = ["pg_stat_statements", "pgcrypto"]
   azure_maintenance_window = var.azure_maintenance_window
   server_version           = var.postgres_version
