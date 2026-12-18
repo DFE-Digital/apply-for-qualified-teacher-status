@@ -7,6 +7,9 @@ SERVICE_NAME=apply-for-qts
 SERVICE_SHORT=afqts
 DOCKER_REPOSITORY = ghcr.io/dfe-digital/apply-for-qualified-teacher-status
 
+NAMESPACE = $(shell jq -r '.namespace' terraform/application/config/$(CONFIG)/variables.tfvars.json)
+DEPLOYMENT_NAME=${SERVICE_NAME}-${CONFIG}-web
+
 .PHONY: help
 help: ## Show this help
 	@grep -E '^[a-zA-Z\._\-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
@@ -292,3 +295,21 @@ scale-worker: get-cluster-credentials
 	$(eval NAMESPACE=$(shell jq -r '.namespace' terraform/aks/config/$(CONFIG).tfvars.json))
 	echo "Scaling worker to ${REPLICAS}"
 	kubectl -n ${NAMESPACE} scale deployment/${SERVICE_NAME}${DSUFFIX}-worker --replicas ${REPLICAS}
+
+##############################################################################
+# Postgres tools (backup, restore, interactive), shared recipes from DFE-Digital/github-actions
+##############################################################################
+
+POSTGRES_TOOLS_REF ?= 3186-pod-backup-make-generic
+POSTGRES_TOOLS_REPOSITORY ?= https://github.com/DFE-Digital/github-actions.git
+POSTGRES_TOOLS_CACHE_DIR ?= $(CURDIR)/tmp/postgres-tools
+POSTGRES_TOOLS_MAKEFILE = $(POSTGRES_TOOLS_CACHE_DIR)/postgres-tools/templates/Makefile-standard
+
+# Only fetch when a postgres tools goal is requested, otherwise use the cached copy if present
+ifneq ($(filter aks_db_job_% postgres-tools-%,$(MAKECMDGOALS)),)
+$(POSTGRES_TOOLS_MAKEFILE):
+	rm -rf $(POSTGRES_TOOLS_CACHE_DIR)
+	git -c advice.detachedHead=false clone --depth=1 --single-branch --branch $(POSTGRES_TOOLS_REF) $(POSTGRES_TOOLS_REPOSITORY) $(POSTGRES_TOOLS_CACHE_DIR)
+endif
+
+-include $(POSTGRES_TOOLS_MAKEFILE)
