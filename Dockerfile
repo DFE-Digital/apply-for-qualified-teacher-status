@@ -12,8 +12,10 @@ RUN apk add --update --no-cache tzdata && \
     cp /usr/share/zoneinfo/Europe/London /etc/localtime && \
     echo "Europe/London" > /etc/timezone
 
-# Upgrade ssl, crypto and curl libraries to latest version
-RUN apk upgrade --no-cache openssl libssl3 libcrypto3 curl expat
+# Upgrade security-sensitive packages from the configured Alpine repositories
+RUN apk upgrade --no-cache \
+    openssl libssl3 libcrypto3 curl expat \
+    busybox busybox-binsh ssl_client
 
 # build-base: dependencies for bundle
 # postgresql-dev: postgres driver and libraries
@@ -82,8 +84,10 @@ RUN apk add --update --no-cache tzdata && \
 # Create non-root user and group
 RUN addgroup -S appgroup -g 20001 && adduser -S appuser -G appgroup -u 10001
 
-# Upgrade ssl, crypto and curl libraries to latest version
-RUN apk upgrade --no-cache openssl libssl3 libcrypto3 curl expat
+# Upgrade security-sensitive packages from the configured Alpine repositories
+RUN apk upgrade --no-cache \
+    openssl libssl3 libcrypto3 curl expat \
+    busybox busybox-binsh ssl_client
 
 # libpq: required to run postgres
 # vips-dev: dependencies for ruby-vips (image processing library)
