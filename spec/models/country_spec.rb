@@ -25,6 +25,8 @@ require "rails_helper"
 RSpec.describe Country, type: :model do
   subject(:country) { build(:country) }
 
+  it_behaves_like "an audited record"
+
   describe "validations" do
     it { is_expected.to be_valid }
 

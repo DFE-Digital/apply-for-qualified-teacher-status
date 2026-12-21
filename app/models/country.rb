@@ -21,6 +21,8 @@
 #  index_countries_on_code  (code) UNIQUE
 #
 class Country < ApplicationRecord
+  audited on: %i[create update destroy]
+
   has_many :regions
 
   LOCATION_AUTOCOMPLETE_CANONICAL_LIST =

@@ -23,6 +23,8 @@ require "rails_helper"
 RSpec.describe EnglishLanguageProvider, type: :model do
   subject(:english_language_provider) { build(:english_language_provider) }
 
+  it_behaves_like "an audited record"
+
   describe "validations" do
     it { is_expected.to validate_presence_of(:name) }
     it { is_expected.to validate_presence_of(:b2_level_requirement_prefix) }

@@ -42,6 +42,8 @@ require "rails_helper"
 RSpec.describe Region, type: :model do
   subject(:region) { build(:region) }
 
+  it_behaves_like "an audited record"
+
   describe "validations" do
     it { is_expected.to be_valid }
 

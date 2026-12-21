@@ -19,6 +19,7 @@ These records explain the context and reasoning behind technical decisions. For 
 13. [PDF generation](00013-pdf-generation.md)
 14. [Solid Queue and Solid Cache](00014-solid_cache_and_solid_queue.md)
 15. [Skylight application performance monitoring](00015-skylight-application-performance-monitoring.md)
+16. [Service auditing](00016-audit-administrative-model-changes.md)
 
 ## Adding a record
 

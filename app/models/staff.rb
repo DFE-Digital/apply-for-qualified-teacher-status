@@ -58,6 +58,22 @@
 class Staff < ApplicationRecord
   include Emailable
 
+  audited only: %i[
+            archived
+            assess_permission
+            change_email_permission
+            change_name_permission
+            change_work_history_and_qualification_permission
+            email
+            manage_staff_permission
+            name
+            reverse_decision_permission
+            support_console_permission
+            verify_permission
+            withdraw_permission
+          ],
+          on: %i[create update destroy]
+
   devise :database_authenticatable,
          :confirmable,
          :trackable,
