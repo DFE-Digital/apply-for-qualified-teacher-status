@@ -141,6 +141,9 @@ GEM
       version_gem (~> 1.1, >= 1.1.12)
     ast (2.4.3)
     attr_required (1.0.2)
+    audited (5.8.0)
+      activerecord (>= 5.2, < 8.2)
+      activesupport (>= 5.2, < 8.2)
     auth-sanitizer (0.2.2)
       version_gem (~> 1.1, >= 1.1.10)
     azure-blob (0.8.0)
@@ -775,6 +778,7 @@ DEPENDENCIES
   activerecord-session_store
   amazing_print
   annotaterb
+  audited (~> 5.8)
   azure-blob
   bootsnap
   brakeman
@@ -867,6 +871,7 @@ CHECKSUMS
   anonymous_loader (0.1.1) sha256=b765191e2eadd6e9da52e4eb41ab44f83241fa013fadddb7a8c1374f71157662
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   attr_required (1.0.2) sha256=f0ebfc56b35e874f4d0ae799066dbc1f81efefe2364ca3803dc9ea6a4de6cb99
+  audited (5.8.0) sha256=35cd63f9ee1eb2a1f773e7abf5915bb4e870b6338173e27c31e0e604e353f371
   auth-sanitizer (0.2.2) sha256=300112debb67fe5e7a4f67a697790cea09744970e816745afb1f4235d6f27bae
   azure-blob (0.8.0) sha256=5c8d50e5c8b4fa9228f6a8d6bf003aba9f33d03c15f525235adeca8ad7879c10
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b

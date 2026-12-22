@@ -27,6 +27,22 @@
     - age_range_note
     - qualifications_assessor_note
     - subjects_note
+  :audits:
+    - id
+    - auditable_id
+    - auditable_type
+    - associated_id
+    - associated_type
+    - user_id
+    - user_type
+    - username
+    - action
+    - audited_changes
+    - version
+    - comment
+    - remote_address
+    - request_uuid
+    - created_at
   :consent_requests:
     - verify_note
     - review_note

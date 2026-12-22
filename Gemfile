@@ -9,6 +9,7 @@ gem "rails", "~> 8.1"
 
 gem "activerecord-session_store"
 gem "amazing_print"
+gem "audited", "~> 5.8"
 gem "azure-blob"
 gem "bootsnap", require: false
 gem "business"
