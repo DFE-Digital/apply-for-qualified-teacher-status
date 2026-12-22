@@ -3,6 +3,7 @@
 module TeacherInterface
   class PassportExpiryDateForm < BaseForm
     include ActiveRecord::AttributeAssignment
+    include SanitizeDates
 
     attr_accessor :application_form
     attribute :passport_expiry_date
@@ -15,7 +16,7 @@ module TeacherInterface
 
     def update_model
       application_form.update!(
-        passport_expiry_date:,
+        passport_expiry_date: sanitize_date(passport_expiry_date),
         passport_country_of_issue_code:,
       )
     end

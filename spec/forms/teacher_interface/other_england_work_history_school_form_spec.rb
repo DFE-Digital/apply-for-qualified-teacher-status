@@ -134,14 +134,27 @@ RSpec.describe TeacherInterface::OtherEnglandWorkHistorySchoolForm,
     context "without validation, with invalid date values" do
       subject(:save) { form.save(validate: false) }
 
+      let(:work_history) { create(:work_history, application_form:) }
       let(:start_date) { { 1 => 2222, 2 => 22, 3 => 1 } }
       let(:end_date) { { 1 => 3333, 2 => 99, 3 => 1 } }
 
-      it "applies valid date values" do
-        expect(work_history.start_date).to eq(
-          Date.new(Time.zone.now.year, 1, 1),
-        )
-        expect(work_history.end_date).to eq(Date.new(Time.zone.now.year, 1, 1))
+      it "clears the saved dates instead of applying defaults" do
+        work_history.reload
+        expect(work_history.start_date).to be_nil
+        expect(work_history.end_date).to be_nil
+      end
+    end
+
+    context "without validation, with a valid start date and a three-digit end year" do
+      subject(:save) { form.save(validate: false) }
+
+      let(:start_date) { { 1 => 2020, 2 => 10, 3 => 1 } }
+      let(:end_date) { { 1 => 200, 2 => 7, 3 => 1 } }
+
+      it "preserves the valid date and clears the malformed date" do
+        work_history.reload
+        expect(work_history.start_date).to eq(Date.new(2020, 10, 1))
+        expect(work_history.end_date).to be_nil
       end
     end
 

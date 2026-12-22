@@ -42,8 +42,6 @@ module TeacherInterface
     end
 
     def update_model
-      sanitize_dates!(start_date, end_date)
-
       work_history.update!(
         school_name:,
         address_line1:,
@@ -53,9 +51,9 @@ module TeacherInterface
         postcode:,
         school_website:,
         job:,
-        start_date:,
+        start_date: sanitize_date(start_date),
         still_employed:,
-        end_date: still_employed ? nil : end_date,
+        end_date: still_employed ? nil : sanitize_date(end_date),
         is_other_england_educational_role: true,
       )
     end

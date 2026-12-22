@@ -50,8 +50,6 @@ module TeacherInterface
     end
 
     def update_model
-      sanitize_dates!(start_date, end_date)
-
       work_history.update!(
         school_name:,
         address_line1:,
@@ -62,10 +60,10 @@ module TeacherInterface
         school_website:,
         job:,
         hours_per_week:,
-        start_date:,
+        start_date: sanitize_date(start_date),
         start_date_is_estimate: start_date_is_estimate || false,
         still_employed:,
-        end_date: still_employed ? nil : end_date,
+        end_date: still_employed ? nil : sanitize_date(end_date),
         end_date_is_estimate: end_date_is_estimate || false,
       )
 

@@ -26,8 +26,6 @@ class AssessorInterface::SuitabilityRecordForm
   def save
     return false if invalid?
 
-    sanitize_dates!(date_of_birth)
-
     ActiveRecord::Base.transaction do
       suitability_record.emails.destroy_all
       suitability_record.emails =
@@ -43,7 +41,7 @@ class AssessorInterface::SuitabilityRecordForm
         ApplicationForm.where(reference: references)
       suitability_record.country_code = CountryCode.from_location(location)
       suitability_record.created_by = user if suitability_record.new_record?
-      suitability_record.date_of_birth = date_of_birth
+      suitability_record.date_of_birth = sanitize_date(date_of_birth)
       suitability_record.note = note
 
       suitability_record.save!

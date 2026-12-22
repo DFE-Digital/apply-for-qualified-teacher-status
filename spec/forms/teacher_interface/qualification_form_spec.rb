@@ -111,21 +111,33 @@ RSpec.describe TeacherInterface::QualificationForm, type: :model do
     context "without validation, with invalid date values" do
       subject(:save) { form.save(validate: false) }
 
+      let(:qualification) { create(:qualification, application_form:) }
       let(:start_date) { { 1 => 2222, 2 => 22, 3 => 1 } }
       let(:complete_date) { { 1 => 3333, 2 => 99, 3 => 1 } }
       let(:certificate_date) { { 1 => 99, 2 => "JUNE", 3 => 1 } }
 
-      it "applies valid date values" do
+      it "clears the saved dates instead of applying defaults" do
         expect(save).to be true
-        expect(qualification.start_date).to eq(
-          Date.new(Time.zone.now.year, 1, 1),
-        )
-        expect(qualification.complete_date).to eq(
-          Date.new(Time.zone.now.year, 1, 1),
-        )
-        expect(qualification.certificate_date).to eq(
-          Date.new(Time.zone.now.year, 1, 1),
-        )
+        qualification.reload
+        expect(qualification.start_date).to be_nil
+        expect(qualification.complete_date).to be_nil
+        expect(qualification.certificate_date).to be_nil
+      end
+    end
+
+    context "without validation, with only one invalid date" do
+      subject(:save) { form.save(validate: false) }
+
+      let(:start_date) { { 1 => 2020, 2 => 1, 3 => 1 } }
+      let(:complete_date) { { 1 => 2022, 2 => 13, 3 => 1 } }
+      let(:certificate_date) { { 1 => 2022, 2 => 6, 3 => 1 } }
+
+      it "preserves the other dates" do
+        expect(save).to be true
+        qualification.reload
+        expect(qualification.start_date).to eq(Date.new(2020, 1, 1))
+        expect(qualification.complete_date).to be_nil
+        expect(qualification.certificate_date).to eq(Date.new(2022, 6, 1))
       end
     end
 

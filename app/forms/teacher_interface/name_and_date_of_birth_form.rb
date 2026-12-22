@@ -60,11 +60,10 @@ module TeacherInterface
     end
 
     def update_model
-      sanitize_dates!(date_of_birth)
       application_form.update!(
         given_names:,
         family_name:,
-        date_of_birth:,
+        date_of_birth: sanitize_date(date_of_birth),
         national_insurance_number:,
       )
     end
