@@ -38,7 +38,7 @@
 #  fk_rails_...  (country_id => countries.id)
 #
 class Region < ApplicationRecord
-  audited on: %i[create update destroy]
+  audited associated_with: :country, on: %i[create update destroy]
 
   belongs_to :country
   has_many :eligibility_checks

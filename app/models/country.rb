@@ -22,6 +22,7 @@
 #
 class Country < ApplicationRecord
   audited on: %i[create update destroy]
+  has_associated_audits
 
   has_many :regions
 

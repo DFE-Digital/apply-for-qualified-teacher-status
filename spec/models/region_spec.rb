@@ -44,6 +44,14 @@ RSpec.describe Region, type: :model do
 
   it_behaves_like "an audited record", requires_preliminary_check: true
 
+  it "associates creation and update audits with its country" do
+    region.save!
+    region.update!(requires_preliminary_check: true)
+
+    expect(region.audits.map(&:associated)).to all(eq(region.country))
+    expect(region.country.associated_audits).to match_array(region.audits)
+  end
+
   describe "validations" do
     it { is_expected.to be_valid }
 
