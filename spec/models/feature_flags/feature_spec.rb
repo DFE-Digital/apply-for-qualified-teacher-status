@@ -7,5 +7,5 @@ RSpec.describe FeatureFlags::Feature, type: :model do
     described_class.new(name: "example_audit_flag", active: false)
   end
 
-  it_behaves_like "an audited record"
+  it_behaves_like "an audited record", active: true
 end

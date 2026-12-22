@@ -61,7 +61,7 @@ RSpec.describe Staff, type: :model do
   subject(:staff) { build(:staff) }
 
   it_behaves_like "an emailable"
-  it_behaves_like "an audited record"
+  it_behaves_like "an audited record", archived: true
 
   describe "auditing" do
     subject(:staff) { create(:staff) }
