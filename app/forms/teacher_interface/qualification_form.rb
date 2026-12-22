@@ -25,9 +25,9 @@ module TeacherInterface
                 end,
               },
               if: -> { qualification&.is_teaching? }
-    validates :start_date, date: true
-    validates :complete_date, date: true
-    validates :certificate_date, date: true
+    validates :start_date, date: true, not_in_future_date: true
+    validates :complete_date, date: true, not_in_future_date: true
+    validates :certificate_date, date: true, not_in_future_date: true
     validates_with DateComparisonValidator, later_field: :complete_date
     validates_with DateComparisonValidator,
                    earlier_field: :complete_date,

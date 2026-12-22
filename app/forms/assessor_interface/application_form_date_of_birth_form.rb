@@ -9,8 +9,8 @@ class AssessorInterface::ApplicationFormDateOfBirthForm
   attribute :date_of_birth
 
   validates :application_form, :user, presence: true
-  validates :date_of_birth, date: true
-  validate :date_of_birth_valid
+  validates :date_of_birth, date: true, not_in_future_date: true
+  validate :age_within_allowed_range
 
   def save
     return false if invalid?
@@ -26,7 +26,7 @@ class AssessorInterface::ApplicationFormDateOfBirthForm
 
   private
 
-  def date_of_birth_valid
+  def age_within_allowed_range
     return if parsed_date_of_birth.nil?
 
     if parsed_date_of_birth > 18.years.ago

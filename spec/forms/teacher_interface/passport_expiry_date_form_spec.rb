@@ -34,6 +34,23 @@ RSpec.describe TeacherInterface::PassportExpiryDateForm, type: :model do
       it { is_expected.to be_valid }
     end
 
+    context "when the expiry date is in the past" do
+      let(:passport_expiry_date) { { 1 => 2000, 2 => 1, 3 => 1 } }
+
+      it { is_expected.to be_valid }
+    end
+
+    context "when the expiry date is incomplete" do
+      let(:passport_expiry_date) { { 1 => 2030, 2 => nil, 3 => 1 } }
+
+      it "uses the standard missing-date error" do
+        expect(form).not_to be_valid
+        expect(form.errors[:passport_expiry_date]).to eq(
+          ["Enter your passport expiry date"],
+        )
+      end
+    end
+
     context "with an invalid expiry date" do
       subject(:error_message) { form.errors[:passport_expiry_date] }
 

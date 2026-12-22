@@ -36,9 +36,12 @@ module TeacherInterface
               numericality: {
                 only_integer: true,
               }
-    validates :start_date, date: true
+    validates :start_date, date: true, not_in_future_date: true
     validates :still_employed, inclusion: [true, false]
-    validates :end_date, date: true, if: -> { still_employed == false }
+    validates :end_date,
+              date: true,
+              not_in_future_date: true,
+              if: -> { still_employed == false }
     validates_with DateComparisonValidator, if: -> { still_employed == false }
 
     def initialize(values)

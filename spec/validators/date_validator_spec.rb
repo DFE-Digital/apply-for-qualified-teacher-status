@@ -50,8 +50,8 @@ RSpec.describe DateValidator do
   context "with a future date" do
     let(:date) { { 1 => 3000, 2 => 1, 3 => 1 } }
 
-    it "has an error" do
-      expect(model.errors[:date].first).to eq("can't be in the future")
+    it "has no errors" do
+      expect(model.errors[:date]).to be_empty
     end
   end
 end

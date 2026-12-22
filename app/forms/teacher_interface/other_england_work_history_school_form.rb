@@ -26,9 +26,12 @@ module TeacherInterface
     validates :country_location, presence: true, inclusion: ["country:GB-ENG"]
     validates :job, presence: true, max_string_length: true
     validates :school_website, max_string_length: true
-    validates :start_date, date: true
+    validates :start_date, date: true, not_in_future_date: true
     validates :still_employed, inclusion: [true, false]
-    validates :end_date, date: true, if: -> { still_employed == false }
+    validates :end_date,
+              date: true,
+              not_in_future_date: true,
+              if: -> { still_employed == false }
     validates_with DateComparisonValidator, if: -> { still_employed == false }
 
     validate :end_date_within_last_12_months, if: -> { still_employed == false }

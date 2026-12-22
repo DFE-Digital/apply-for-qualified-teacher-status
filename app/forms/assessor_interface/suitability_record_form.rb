@@ -17,7 +17,7 @@ class AssessorInterface::SuitabilityRecordForm
   attribute :note
   attribute :references, array: true
 
-  validates :date_of_birth, date: true
+  validates :date_of_birth, date: true, not_in_future_date: true
   validates :emails, valid_for_notify: true
   validates :location, presence: true
   validates :name, presence: true

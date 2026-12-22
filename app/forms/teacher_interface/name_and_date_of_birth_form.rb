@@ -42,8 +42,8 @@ module TeacherInterface
               },
               unless: :requires_passport_as_identity_proof
 
-    validates :date_of_birth, date: true
-    validate :date_of_birth_valid
+    validates :date_of_birth, date: true, not_in_future_date: true
+    validate :age_within_allowed_range
     validate :national_insurance_number_parts_valid
 
     def initialize(attributes = {})
@@ -79,7 +79,7 @@ module TeacherInterface
 
     private
 
-    def date_of_birth_valid
+    def age_within_allowed_range
       date = DateValidator.parse(date_of_birth)
       return if date.nil?
 
