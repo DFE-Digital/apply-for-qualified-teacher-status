@@ -20,6 +20,11 @@ RSpec.describe SanitizeDates do
     expect(sanitizer.sanitize_date(nil)).to be_nil
   end
 
+  it "clears dates with negative months or days" do
+    expect(sanitizer.sanitize_date({ 1 => 2025, 2 => -1, 3 => 1 })).to be_nil
+    expect(sanitizer.sanitize_date({ 1 => 2025, 2 => 2, 3 => -1 })).to be_nil
+  end
+
   it "preserves valid calendar dates without imposing age or future limits" do
     [Date.new(1800, 7, 23), 2.years.from_now.to_date].each do |date|
       expect(
