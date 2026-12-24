@@ -9,8 +9,6 @@ class DateValidator < ActiveModel::EachValidator
     date = DateValidator.parse(value)
 
     record.errors.add(attribute, :invalid) && return if date.nil?
-
-    record.errors.add(attribute, :future) if date >= Time.zone.now
   end
 
   def self.parse(date_hash)
@@ -31,6 +29,7 @@ class DateValidator < ActiveModel::EachValidator
 
   def self.date_params_valid?(date_hash)
     date_hash[1].to_s.length == 4 && date_hash[2].to_s.length <= 2 &&
-      date_hash[3].to_s.length <= 2
+      date_hash[3].to_s.length <= 2 && date_hash[1].positive? &&
+      date_hash[2].positive? && date_hash[3].positive?
   end
 end

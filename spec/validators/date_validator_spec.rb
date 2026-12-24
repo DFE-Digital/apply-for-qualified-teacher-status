@@ -50,8 +50,25 @@ RSpec.describe DateValidator do
   context "with a future date" do
     let(:date) { { 1 => 3000, 2 => 1, 3 => 1 } }
 
-    it "has an error" do
-      expect(model.errors[:date].first).to eq("can't be in the future")
+    it "has no errors" do
+      expect(model.errors[:date]).to be_empty
+    end
+  end
+
+  [
+    { 1 => -123, 2 => 1, 3 => 1 },
+    { 1 => 2025, 2 => -1, 3 => 1 },
+    { 1 => 2025, 2 => 2, 3 => -1 },
+    { 1 => 2025, 2 => 0, 3 => 1 },
+    { 1 => 2025, 2 => 2, 3 => 0 },
+  ].each do |invalid_date|
+    context "with non-positive date components #{invalid_date}" do
+      let(:date) { invalid_date }
+
+      it "rejects the date rather than interpreting relative components" do
+        expect(described_class.parse(date)).to be_nil
+        expect(model.errors[:date]).to eq(["is invalid"])
+      end
     end
   end
 end

@@ -138,14 +138,29 @@ RSpec.describe TeacherInterface::WorkHistorySchoolForm, type: :model do
     context "without validation, with invalid date values" do
       subject(:save) { form.save(validate: false) }
 
+      let(:work_history) { create(:work_history, application_form:) }
       let(:start_date) { { 1 => 2222, 2 => 22, 3 => 1 } }
       let(:end_date) { { 1 => 3333, 2 => 99, 3 => 1 } }
 
-      it "applies valid date values" do
+      it "clears the saved dates instead of applying defaults" do
+        work_history.reload
+        expect(work_history.start_date).to be_nil
+        expect(work_history.end_date).to be_nil
+      end
+    end
+
+    context "without validation, with a valid future start date and incomplete end date" do
+      subject(:save) { form.save(validate: false) }
+
+      let(:start_date) { { 1 => 2.years.from_now.year, 2 => 7, 3 => 1 } }
+      let(:end_date) { { 1 => 2021, 2 => nil, 3 => 1 } }
+
+      it "preserves the future date and clears the incomplete date" do
+        work_history.reload
         expect(work_history.start_date).to eq(
-          Date.new(Time.zone.now.year, 1, 1),
+          Date.new(2.years.from_now.year, 7, 1),
         )
-        expect(work_history.end_date).to eq(Date.new(Time.zone.now.year, 1, 1))
+        expect(work_history.end_date).to be_nil
       end
     end
 
