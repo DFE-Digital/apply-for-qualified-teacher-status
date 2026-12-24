@@ -24,21 +24,41 @@ RSpec.describe NotInFutureDateValidator do
   end
 
   context "with today's date" do
+    let(:hour) { 12 }
     let(:date) do
       { 1 => Date.current.year, 2 => Date.current.month, 3 => Date.current.day }
     end
 
     around do |example|
-      travel_to(Time.zone.local(2026, 7, 23, 12)) { example.run }
+      travel_to(Time.zone.local(2026, 7, 23, hour)) { example.run }
     end
 
     it "has no errors" do
       expect(model.errors[:date]).to be_empty
     end
+
+    context "at midnight" do
+      let(:hour) { 0 }
+
+      it "still has no errors" do
+        expect(model.errors[:date]).to be_empty
+      end
+    end
   end
 
   context "with a future date" do
     let(:date) { { 1 => 3000, 2 => 1, 3 => 1 } }
+
+    it "has the existing future-date error" do
+      expect(model.errors[:date]).to eq(["can't be in the future"])
+    end
+  end
+
+  context "with tomorrow's date" do
+    let(:date) do
+      tomorrow = Date.current.tomorrow
+      { 1 => tomorrow.year, 2 => tomorrow.month, 3 => tomorrow.day }
+    end
 
     it "has the existing future-date error" do
       expect(model.errors[:date]).to eq(["can't be in the future"])

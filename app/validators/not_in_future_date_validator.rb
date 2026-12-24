@@ -5,6 +5,6 @@ class NotInFutureDateValidator < ActiveModel::EachValidator
     date = DateValidator.parse(value)
     return if date.nil?
 
-    record.errors.add(attribute, :future) if date >= Time.zone.now
+    record.errors.add(attribute, :future) if date > Date.current
   end
 end
