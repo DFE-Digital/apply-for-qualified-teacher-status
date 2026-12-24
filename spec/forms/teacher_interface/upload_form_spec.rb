@@ -288,8 +288,8 @@ RSpec.describe TeacherInterface::UploadForm, type: :model do
           let(:status) { instance_double(Process::Status, success?: true) }
 
           before do
-            allow(Open3).to receive(:capture2).and_return(
-              ["Encrypted: yes\n", status],
+            allow(Open3).to receive(:capture3).and_return(
+              ["Encrypted: yes\n", "", status],
             )
           end
 
