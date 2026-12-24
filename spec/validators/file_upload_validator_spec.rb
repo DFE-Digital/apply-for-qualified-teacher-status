@@ -129,14 +129,11 @@ RSpec.describe FileUploadValidator do
     context "with an accepted non-PDF file" do
       let(:file) { fixture_file_upload("id_example.JPG", "image/jpeg") }
 
-      it "accepts the file when pdfinfo warns it is not a PDF" do
-        allow(status).to receive(:success?).and_return(false)
-        allow(Open3).to receive(:capture3).and_return(
-          ["", "Syntax Warning: May not be a PDF file\n", status],
-        )
+      it "does not invoke pdfinfo" do
+        allow(Open3).to receive(:capture3)
 
         expect(model).to be_valid
-        expect(Open3).to have_received(:capture3).with("pdfinfo", file.path)
+        expect(Open3).not_to have_received(:capture3)
       end
     end
   end
