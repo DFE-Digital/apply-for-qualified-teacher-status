@@ -392,7 +392,7 @@ RSpec.describe "Assessor verifying qualifications", type: :system do
 
   def record_applicant_response_task_item
     assessor_qualification_requests_page.task_lists.third.find_item(
-      "Record applicant response",
+      "Review applicant response",
     )
   end
 
@@ -404,7 +404,7 @@ RSpec.describe "Assessor verifying qualifications", type: :system do
 
   def record_ecctis_response_task_item
     assessor_qualification_requests_page.task_lists.second.find_item(
-      "Record Ecctis response",
+      "Review Ecctis response",
     )
   end
 

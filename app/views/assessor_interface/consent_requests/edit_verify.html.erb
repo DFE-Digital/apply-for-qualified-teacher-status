@@ -2,7 +2,7 @@
 <% upload = @consent_request.signed_consent_document.uploads.first %>
 <% can_update_verify_consent_request = @assessment.verify? && policy([:assessor_interface, @consent_request]).update_verify? %>
 
-<% title = "Record applicant response" %>
+<% title = t(".title") %>
 
 <% content_for :page_title, title_with_error_prefix(title, error: @form.errors.any?) %>
 <% content_for :back_link_url, back_history_path(default: assessor_interface_application_form_assessment_qualification_requests_path) %>

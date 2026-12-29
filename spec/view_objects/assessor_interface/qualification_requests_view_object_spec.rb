@@ -76,7 +76,7 @@ RSpec.describe AssessorInterface::QualificationRequestsViewObject do
               status: "cannot_start",
             },
             {
-              title: "Record Ecctis response",
+              title: "Review Ecctis response",
               href: nil,
               status: "cannot_start",
             },
@@ -226,7 +226,7 @@ RSpec.describe AssessorInterface::QualificationRequestsViewObject do
               status: "cannot_start",
             },
             {
-              title: "Record Ecctis response",
+              title: "Review Ecctis response",
               href: nil,
               status: "cannot_start",
             },
@@ -262,7 +262,7 @@ RSpec.describe AssessorInterface::QualificationRequestsViewObject do
               status: "cannot_start",
             },
             {
-              title: "Record applicant response",
+              title: "Review applicant response",
               href: nil,
               status: "cannot_start",
             },
@@ -272,7 +272,7 @@ RSpec.describe AssessorInterface::QualificationRequestsViewObject do
               status: "cannot_start",
             },
             {
-              title: "Record Ecctis response",
+              title: "Review Ecctis response",
               href: nil,
               status: "cannot_start",
             },
@@ -302,7 +302,7 @@ RSpec.describe AssessorInterface::QualificationRequestsViewObject do
                 status: "cannot_start",
               },
               {
-                title: "Record Ecctis response",
+                title: "Review Ecctis response",
                 href: nil,
                 status: "cannot_start",
               },

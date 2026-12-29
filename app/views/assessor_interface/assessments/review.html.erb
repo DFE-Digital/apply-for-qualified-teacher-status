@@ -1,4 +1,4 @@
-<% title = "Review verifications" %>
+<% title = t(".title") %>
 
 <% content_for :page_title, title %>
 <% content_for :back_link_url, assessor_interface_application_form_path(@application_form) %>
@@ -6,7 +6,7 @@
 <h1 class="govuk-heading-xl"><%= title %></h1>
 
 <p class="govuk-body govuk-!-padding-bottom-2">
-  The following verification tasks have been flagged for review:
+  The following verification tasks have been flagged for review.
 </p>
 
 <% if @professional_standing_request.present? %>

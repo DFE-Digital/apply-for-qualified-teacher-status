@@ -1,4 +1,6 @@
-<% content_for :page_title, title_with_error_prefix(t(".title"), error: @form.errors.any?) %>
+<% can_review = (@prioritisation_reference_request.received? || @prioritisation_reference_request.expired?) && policy([:assessor_interface, @prioritisation_reference_request]).update? && !@view_object.disable_form? %>
+<% title = can_review ? t(".title") : t(".read_only_title") %>
+<% content_for :page_title, title_with_error_prefix(title, error: @form.errors.any?) %>
 <% content_for :back_link_url, assessor_interface_application_form_assessment_prioritisation_reference_requests_path(@view_object.application_form, @assessment) %>
 
 <% work_history = @view_object.work_history %>
@@ -6,7 +8,7 @@
 <%= form_with model: @form, url: [:assessor_interface, @view_object.application_form, @assessment, @prioritisation_reference_request], method: :put do |f| %>
   <%= f.govuk_error_summary %>
 
-  <h1 class="govuk-heading-xl"><%= t(".title") %></h1>
+  <h1 class="govuk-heading-xl"><%= title %></h1>
 
   <h2 class="govuk-heading-m">
     Reference details

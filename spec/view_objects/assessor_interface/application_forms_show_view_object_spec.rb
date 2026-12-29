@@ -56,28 +56,28 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
     it do
       expect(subject).not_to include_task_list_item(
-        "Pre-assessment tasks",
+        "Pre-assessment",
         "Preliminary check",
       )
     end
 
     it do
       expect(subject).not_to include_task_list_item(
-        "Pre-assessment tasks",
+        "Pre-assessment",
         "Check role, institution and referee details",
       )
     end
 
     it do
       expect(subject).not_to include_task_list_item(
-        "Pre-assessment tasks",
+        "Pre-assessment",
         "Check work history with referee",
       )
     end
 
     it do
       expect(subject).not_to include_task_list_item(
-        "Pre-assessment tasks",
+        "Pre-assessment",
         "Awaiting third-party professional standing",
       )
     end
@@ -132,7 +132,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
       it do
         expect(subject).to include_task_list_item(
-          "Pre-assessment tasks",
+          "Pre-assessment",
           "Check role, institution and referee details",
           status: :not_started,
         )
@@ -140,14 +140,14 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
       it do
         expect(subject).not_to include_task_list_item(
-          "Pre-assessment tasks",
+          "Pre-assessment",
           "Check work history with referee",
         )
       end
 
       it do
         expect(subject).not_to include_task_list_item(
-          "Pre-assessment tasks",
+          "Pre-assessment",
           "Confirm prioritisation decision",
         )
       end
@@ -161,7 +161,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
         it do
           expect(subject).to include_task_list_item(
-            "Pre-assessment tasks",
+            "Pre-assessment",
             "Check role, institution and referee details",
             status: :in_progress,
           )
@@ -169,14 +169,14 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
         it do
           expect(subject).not_to include_task_list_item(
-            "Pre-assessment tasks",
+            "Pre-assessment",
             "Check work history with referee",
           )
         end
 
         it do
           expect(subject).not_to include_task_list_item(
-            "Pre-assessment tasks",
+            "Pre-assessment",
             "Confirm prioritisation decision",
           )
         end
@@ -190,7 +190,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
         it do
           expect(subject).to include_task_list_item(
-            "Pre-assessment tasks",
+            "Pre-assessment",
             "Check role, institution and referee details",
             status: :completed,
           )
@@ -198,14 +198,14 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
         it do
           expect(subject).not_to include_task_list_item(
-            "Pre-assessment tasks",
+            "Pre-assessment",
             "Check work history with referee",
           )
         end
 
         it do
           expect(subject).to include_task_list_item(
-            "Pre-assessment tasks",
+            "Pre-assessment",
             "Confirm prioritisation decision",
             status: :not_started,
             link: [
@@ -226,7 +226,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
         it do
           expect(subject).to include_task_list_item(
-            "Pre-assessment tasks",
+            "Pre-assessment",
             "Check role, institution and referee details",
             status: :completed,
           )
@@ -234,7 +234,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
         it do
           expect(subject).to include_task_list_item(
-            "Pre-assessment tasks",
+            "Pre-assessment",
             "Check work experience with referee",
             status: :not_started,
             link: [
@@ -249,7 +249,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
         it do
           expect(subject).not_to include_task_list_item(
-            "Pre-assessment tasks",
+            "Pre-assessment",
             "Confirm prioritisation decision",
           )
         end
@@ -263,7 +263,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
         it do
           expect(subject).to include_task_list_item(
-            "Pre-assessment tasks",
+            "Pre-assessment",
             "Check role, institution and referee details",
             status: :completed,
           )
@@ -271,7 +271,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
         it do
           expect(subject).to include_task_list_item(
-            "Pre-assessment tasks",
+            "Pre-assessment",
             "Check work experience with referee",
             status: :not_started,
             link: [
@@ -286,7 +286,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
         it do
           expect(subject).not_to include_task_list_item(
-            "Pre-assessment tasks",
+            "Pre-assessment",
             "Confirm prioritisation decision",
           )
         end
@@ -305,7 +305,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Check work experience with referee",
               status: :waiting_on,
               link: [
@@ -319,7 +319,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).not_to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Confirm prioritisation decision",
             )
           end
@@ -339,7 +339,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Check work experience with referee",
               status: :received,
               link: [
@@ -353,7 +353,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).not_to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Confirm prioritisation decision",
             )
           end
@@ -373,7 +373,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Check work experience with referee",
               status: :received,
               link: [
@@ -387,7 +387,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).not_to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Confirm prioritisation decision",
             )
           end
@@ -408,7 +408,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Check work experience with referee",
               status: :completed,
               link: [
@@ -422,7 +422,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Confirm prioritisation decision",
               status: :not_started,
               link: [
@@ -450,7 +450,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Check work experience with referee",
               status: :waiting_on,
               link: [
@@ -464,7 +464,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).not_to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Confirm prioritisation decision",
             )
           end
@@ -485,7 +485,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Check work experience with referee",
               status: :completed,
               link: [
@@ -499,7 +499,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Confirm prioritisation decision",
               status: :not_started,
               link: [
@@ -527,7 +527,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Check work experience with referee",
               status: :received,
               link: [
@@ -541,7 +541,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).not_to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Confirm prioritisation decision",
             )
           end
@@ -563,7 +563,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Check work experience with referee",
               status: :completed,
               link: [
@@ -577,7 +577,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Confirm prioritisation decision",
               status: :not_started,
               link: [
@@ -606,7 +606,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Check work experience with referee",
               status: :overdue,
               link: [
@@ -620,7 +620,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).not_to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Confirm prioritisation decision",
             )
           end
@@ -643,7 +643,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Check work experience with referee",
               status: :completed,
               link: [
@@ -657,7 +657,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Confirm prioritisation decision",
               status: :not_started,
               link: [
@@ -687,7 +687,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Check work experience with referee",
               status: :overdue,
               link: [
@@ -701,7 +701,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).not_to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Confirm prioritisation decision",
             )
           end
@@ -725,7 +725,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Check work experience with referee",
               status: :completed,
               link: [
@@ -739,7 +739,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Confirm prioritisation decision",
               status: :not_started,
               link: [
@@ -768,7 +768,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Check work experience with referee",
               status: :received,
               link: [
@@ -782,7 +782,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).not_to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Confirm prioritisation decision",
             )
           end
@@ -805,7 +805,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Check work experience with referee",
               status: :overdue,
               link: [
@@ -819,7 +819,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).not_to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Confirm prioritisation decision",
             )
           end
@@ -841,7 +841,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Check work experience with referee",
               status: :overdue,
               link: [
@@ -855,7 +855,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).not_to include_task_list_item(
-              "Pre-assessment tasks",
+              "Pre-assessment",
               "Confirm prioritisation decision",
             )
           end
@@ -876,7 +876,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
       it do
         expect(subject).to include_task_list_item(
-          "Pre-assessment tasks",
+          "Pre-assessment",
           "Awaiting third-party professional standing",
           status: :cannot_start,
         )
@@ -887,7 +887,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
         it do
           expect(subject).to include_task_list_item(
-            "Pre-assessment tasks",
+            "Pre-assessment",
             "Awaiting third-party professional standing",
             status: :waiting_on,
           )
@@ -904,7 +904,7 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
         it do
           expect(subject).to include_task_list_item(
-            "Pre-assessment tasks",
+            "Pre-assessment",
             "Awaiting third-party professional standing",
             status: :completed,
           )
@@ -919,8 +919,8 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
       it do
         expect(subject).to include_task_list_item(
-          "Pre-assessment tasks",
-          "Preliminary check (qualifications)",
+          "Pre-assessment",
+          "Initial qualifications check",
           status: :not_started,
         )
       end
@@ -930,8 +930,8 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
         it do
           expect(subject).to include_task_list_item(
-            "Pre-assessment tasks",
-            "Preliminary check (qualifications)",
+            "Pre-assessment",
+            "Initial qualifications check",
             status: :completed,
           )
         end
@@ -949,8 +949,8 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
         it do
           expect(subject).to include_task_list_item(
-            "Pre-assessment tasks",
-            "Preliminary check (qualifications)",
+            "Pre-assessment",
+            "Initial qualifications check",
             status: :in_progress,
           )
         end
@@ -960,8 +960,8 @@ RSpec.describe AssessorInterface::ApplicationFormsShowViewObject do
 
           it do
             expect(subject).to include_task_list_item(
-              "Pre-assessment tasks",
-              "Preliminary check (qualifications)",
+              "Pre-assessment",
+              "Initial qualifications check",
               status: :completed,
             )
           end

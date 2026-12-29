@@ -21,7 +21,7 @@ en:
         assessment_tasks:
           sections:
             assessment: Assessment
-            pre_assessment_tasks: Pre-assessment tasks
+            pre_assessment_tasks: Pre-assessment
             review: Review
             verification: Verification
           items:
@@ -45,7 +45,7 @@ en:
         title: Prioritisation decision
       edit:
         legend:
-          other: QTS review complete
+          other: Record this application’s outcome
           review: Assessment decision
           verify: Verification decision
         hint:
@@ -53,7 +53,9 @@ en:
           can_award_without_references: You’ve completed your assessment of this QTS application.
           can_review: You’ve completed your verification checks.
           can_verify: You’ve completed your review of this QTS application and marked all sections as complete to your satisfaction.
-          cant_award: You’ve completed your review of this QTS application and marked 1 or more sections as not completed to your satisfaction.
+          cant_award: You’ve completed your assessment of this QTS application and marked 1 or more sections as not completed to your satisfaction.
+      review:
+        title: Select verifications to review
 
     assessment_recommendation:
       back_instruction: If you need to check something, use the ‘Back’ button.
@@ -102,14 +104,14 @@ en:
       show:
         title:
           not_preliminary:
-            age_range_subjects: Verify age range and subjects
+            age_range_subjects: Check age range and subjects
             english_language_proficiency: Check English language proficiency
             personal_information: Check personal information
             professional_standing: Check professional standing
             qualifications: Check qualifications
             work_history: Check work history
           preliminary:
-            qualifications: Preliminary check (qualifications)
+            qualifications: Initial qualifications check
 
       checks:
         age_range_subjects_matches: that the age range and subjects information the applicant has entered matches the qualifications they’ve provided
@@ -243,9 +245,14 @@ en:
           personal_information_id: I have checked the country of birth or citizenship in the ID documents.
           qualifications: I have checked the country of study in the qualification documents.
 
+    consent_requests:
+      edit_verify:
+        title: Review applicant response
+
     decision_review_requests:
       edit:
         title: Review request for decision review
+        read_only_title: View request for decision review
 
     draft_application_forms:
       index:
@@ -341,16 +348,17 @@ en:
       confirmation:
         title: Work experience checks requested
       index:
-        title: Check references
+        title: Select a reference to check
       new:
         title: Request work experience confirmation from referees
       edit:
         title: Review reference
+        read_only_title: View reference
     prioritisation_work_history_checks:
       index:
-        title: Check role, institution and referee details
+        title: Select work experience to check
       edit:
-        title: View role, institution and referee details
+        title: Check role, institution and referee details
       checks:
         prioritisation_work_history_role: the applicant’s role is valid for prioritisation
         prioritisation_work_history_setting: the setting the applicant worked in is valid for prioritisation
@@ -366,6 +374,10 @@ en:
           prioritisation_work_history_reference_email: The referee’s email is invalid.
           prioritisation_work_history_reference_job: The referee isn’t qualified to verify the applicant’s work experience.
 
+    qualification_requests:
+      edit_verify:
+        title: Review Ecctis response
+
     qualifications:
       edit:
         title: "Change details for ‘%{qualification_title}’ teaching qualification"
@@ -375,6 +387,10 @@ en:
         title: Qualification cannot be assigned as the teaching qualification
       invalid_work_duration:
         title: Qualification cannot be assigned as the teaching qualification
+
+    reference_requests:
+      index:
+        title: Select references to verify
 
     service_level_agreements:
       index:
@@ -440,8 +456,8 @@ en:
             confirmation:
               blank: Confirm you have assessed this application based on the eligibility criteria that was in place on the date that it was submitted
             recommendation:
-              blank: Select your recommendation
-              inclusion: Select your recommendation
+              blank: Select an outcome
+              inclusion: Select an outcome
         assessor_interface/assessment_section_form:
           attributes:
             age_range_min:

@@ -53,7 +53,7 @@ module PageObjects
       end
 
       def preliminary_check_task
-        find_task_list_item("Preliminary check (qualifications)")
+        find_task_list_item("Initial qualifications check")
       end
 
       def awaiting_professional_standing_task
@@ -69,7 +69,7 @@ module PageObjects
       end
 
       def age_range_subjects_task
-        find_task_list_item("Verify age range and subjects")
+        find_task_list_item("Check age range and subjects")
       end
 
       def english_language_proficiency_task
