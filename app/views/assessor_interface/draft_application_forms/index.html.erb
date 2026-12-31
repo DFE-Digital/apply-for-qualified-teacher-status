@@ -33,5 +33,5 @@
       </li>
     <% end %>
   </ul>
-  <%= govuk_pagination(pagy: @view_object.application_forms_pagy) %>
+  <%= render(Pagination::Component.new(pagy: @view_object.application_forms_pagy)) %>
 <% end %>
