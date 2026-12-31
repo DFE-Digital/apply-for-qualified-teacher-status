@@ -65,7 +65,7 @@
       <% end %>
     <% end %>
 
-    <%= govuk_pagination(pagy: @view_object.email_deliveries_pagy) %>
+    <%= render(Pagination::Component.new(pagy: @view_object.email_deliveries_pagy)) %>
   </div>
 </div>
 

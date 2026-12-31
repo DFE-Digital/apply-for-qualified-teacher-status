@@ -172,6 +172,9 @@ RSpec.describe "Assessor view SLA statuses", type: :system do
     expect(assessor_sla_index_page).to have_content(
       ten_day_sla_rest_of_world.reference,
     )
+    expect(assessor_sla_index_page.pagination_summary).to have_text(
+      "Showing 1 to 4 of 4 total results",
+    )
   end
 
   def then_i_see_the_active_40_day_sla_tab_with_all_results
@@ -231,6 +234,9 @@ RSpec.describe "Assessor view SLA statuses", type: :system do
     )
     expect(assessor_sla_index_page).not_to have_content(
       ten_day_sla_rest_of_world.reference,
+    )
+    expect(assessor_sla_index_page.pagination_summary).to have_text(
+      "Showing 1 to 2 of 2 total results",
     )
   end
 

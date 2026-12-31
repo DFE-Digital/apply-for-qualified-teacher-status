@@ -84,6 +84,10 @@ module PageObjects
       element :clear_filters, "div.govuk-button-group a.govuk-link"
       element :apply_filters, "div.govuk-button-group button"
 
+      element :pagination_summary,
+              "p.govuk-body",
+              text: /Showing \d+ to \d+ of \d+ total results?/
+
       section :pagination, "nav.govuk-pagination" do
         element :next, "a", text: "Next"
         element :previous, "a", text: "Previous"

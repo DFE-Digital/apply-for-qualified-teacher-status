@@ -10,7 +10,7 @@
     <%= render(ApplicationFormSearchResult::Component.new(application_form, current_staff:, unsuitable: @view_object.flag_as_unsuitable?(application_form), prioritised: application_form.assessment.prioritised?, on_hold: application_form.on_hold?)) %>
   <% end %>
 
-  <%= govuk_pagination(pagy: @pagy) %>
+  <%= render(Pagination::Component.new(pagy: @pagy)) %>
 <% else %>
   <h2 class="govuk-heading-m">No applications using this domain</h2>
 <% end %>

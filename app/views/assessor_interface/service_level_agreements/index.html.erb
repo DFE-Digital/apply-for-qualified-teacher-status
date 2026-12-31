@@ -103,7 +103,7 @@
           end
         end
       %>
-      <%= govuk_pagination(pagy: @view_object.application_forms_pagy) %>
+      <%= render(Pagination::Component.new(pagy: @view_object.application_forms_pagy)) %>
     <% else %>
       <h2 class="govuk-heading-m"><%= t(".results.empty") %></h2>
     <% end %>

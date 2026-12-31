@@ -214,6 +214,8 @@ RSpec.describe "Assessor viewing draft applications", type: :system do
   def then_i_see_no_matching_drafts
     expect(assessor_draft_applications_page).to have_empty_state
     expect(assessor_draft_applications_page).to have_no_search_results
+    expect(assessor_draft_applications_page).not_to have_pagination_summary
+    expect(assessor_draft_applications_page).not_to have_pagination
   end
 
   def and_no_search_is_active
@@ -277,10 +279,16 @@ RSpec.describe "Assessor viewing draft applications", type: :system do
     expect(result_references).to eq(
       paginated_drafts.reverse.first(20).map(&:reference),
     )
+    expect(assessor_draft_applications_page.pagination_summary).to have_text(
+      "Showing 1 to 20 of 21 total results",
+    )
   end
 
   def then_i_see_the_remaining_matching_draft
     expect(result_references).to eq([paginated_drafts.first.reference])
+    expect(assessor_draft_applications_page.pagination_summary).to have_text(
+      "Showing 21 to 21 of 21 total results",
+    )
   end
 
   def and_the_paginated_search_is_retained

@@ -22,6 +22,10 @@ module PageObjects
       element :ten_day_sla_tab, "li.govuk-tabs__list-item.ten-day-tab"
       element :forty_day_sla_tab, "li.govuk-tabs__list-item.forty-day-tab"
       element :eighty_day_sla_tab, "li.govuk-tabs__list-item.eighty-day-tab"
+      element :pagination_summary,
+              "p.govuk-body",
+              text: /Showing \d+ to \d+ of \d+ total results?/
+      element :pagination, "nav.govuk-pagination"
     end
   end
 end

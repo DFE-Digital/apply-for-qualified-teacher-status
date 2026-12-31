@@ -66,4 +66,4 @@
 <% end %>
 
 
-<%= govuk_pagination(pagy: @pagy) %>
+<%= render(Pagination::Component.new(pagy: @pagy)) %>

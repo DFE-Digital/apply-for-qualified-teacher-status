@@ -194,6 +194,9 @@ RSpec.describe "Assessor service feedback", type: :system do
 
   def then_i_see_only_the_feedback_within_the_date_range
     expect(visible_feedback_ids).to eq([formatted_id(@within_range)])
+    expect(assessor_feedback_submissions_page.pagination_summary).to have_text(
+      "Showing 1 to 1 of 1 total result",
+    )
   end
 
   def then_i_see_all_the_feedback
@@ -201,6 +204,9 @@ RSpec.describe "Assessor service feedback", type: :system do
       formatted_id(@before_range),
       formatted_id(@within_range),
       formatted_id(@after_range),
+    )
+    expect(assessor_feedback_submissions_page.pagination_summary).to have_text(
+      "Showing 1 to 3 of 3 total results",
     )
   end
 
@@ -224,6 +230,8 @@ RSpec.describe "Assessor service feedback", type: :system do
     expect(assessor_feedback_submissions_page).to have_content(
       "No feedback found.",
     )
+    expect(assessor_feedback_submissions_page).not_to have_pagination_summary
+    expect(assessor_feedback_submissions_page).not_to have_pagination
   end
 
   # Helpers
