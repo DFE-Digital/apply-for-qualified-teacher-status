@@ -18,6 +18,8 @@
 #  updated_at                  :datetime         not null
 #
 class EnglishLanguageProvider < ApplicationRecord
+  audited on: %i[create update destroy]
+
   validates :name, presence: true
   validates :b2_level_requirement_prefix, presence: true
   validates :b2_level_requirement, presence: true

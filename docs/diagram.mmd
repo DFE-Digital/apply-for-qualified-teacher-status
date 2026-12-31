@@ -132,6 +132,21 @@ erDiagram
 		boolean passed
 		boolean preliminary
 	}
+	"Audited::Audit" {
+		string action
+		integer associated_id
+		string associated_type
+		integer auditable_id FK
+		string auditable_type
+		jsonb audited_changes
+		string comment
+		string remote_address
+		string request_uuid
+		integer user_id
+		string user_type
+		string username
+		integer version
+	}
 	ConsentRequest {
 		integer assessment_id FK
 		datetime expired_at
@@ -653,6 +668,11 @@ erDiagram
 	Assessment ||--}o ReferenceRequest : ""
 	Assessment ||--}o PrioritisationReferenceRequest : ""
 	AssessmentSection o|--}| SelectedFailureReason : ""
+	Country o|--}o "Audited::Audit" : ""
+	EnglishLanguageProvider o|--}o "Audited::Audit" : ""
+	"FeatureFlags::Feature" o|--}o "Audited::Audit" : ""
+	Region o|--}o "Audited::Audit" : ""
+	Staff o|--}o "Audited::Audit" : ""
 	ConsentRequest o|..|o ApplicationForm : ""
 	Qualification ||--}o ConsentRequest : ""
 	Country ||--}o Region : ""

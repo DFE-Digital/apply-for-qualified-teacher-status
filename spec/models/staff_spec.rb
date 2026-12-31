@@ -61,6 +61,51 @@ RSpec.describe Staff, type: :model do
   subject(:staff) { build(:staff) }
 
   it_behaves_like "an emailable"
+  it_behaves_like "an audited record", archived: true
+
+  describe "auditing" do
+    subject(:staff) { create(:staff) }
+
+    it "audits changes to every permission column" do
+      permission_columns = described_class.column_names.grep(/_permission\z/)
+
+      staff.update!(
+        permission_columns.index_with { |column| !staff.public_send(column) },
+      )
+
+      expect(staff.audits.last.audited_changes.keys).to match_array(
+        permission_columns,
+      )
+    end
+
+    it "does not audit routine authentication changes" do
+      staff
+
+      expect {
+        staff.update!(
+          current_sign_in_at: Time.current,
+          last_sign_in_at: 1.day.ago,
+          current_sign_in_ip: "192.0.2.1",
+          last_sign_in_ip: "192.0.2.2",
+          sign_in_count: 1,
+        )
+      }.not_to change(staff.audits, :count)
+    end
+
+    it "does not audit a credentials-only update" do
+      staff
+
+      expect {
+        staff.update!(
+          password: Faker::Internet.password(min_length: 16),
+          reset_password_token: SecureRandom.hex,
+          confirmation_token: SecureRandom.hex,
+          invitation_token: SecureRandom.hex,
+          unlock_token: SecureRandom.hex,
+        )
+      }.not_to change(staff.audits, :count)
+    end
+  end
 
   describe "validations" do
     it { is_expected.to be_valid }
