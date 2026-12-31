@@ -1,5 +1,10 @@
 en:
   components:
+    pagination:
+      summary:
+        one: Showing %{from} to %{to} of %{count} total result
+        other: Showing %{from} to %{to} of %{count} total results
+
     status_tag:
       accepted: Accepted
       active: Active
