@@ -59,32 +59,30 @@ RSpec.describe FileUploadValidator do
     let(:status) { instance_double(Process::Status, success?: true) }
 
     it "invokes pdfinfo without a shell" do
-      allow(Open3).to receive(:capture2).and_return(["Encrypted: no\n", status])
+      allow(Open3).to receive(:capture3).and_return(
+        ["Encrypted: no\n", "", status],
+      )
 
       expect(model).to be_valid
-      expect(Open3).to have_received(:capture2).with(
-        "pdfinfo",
-        file.path,
-        err: File::NULL,
-      )
+      expect(Open3).to have_received(:capture3).with("pdfinfo", file.path)
     end
 
     it "accepts the file when pdfinfo is missing" do
-      allow(Open3).to receive(:capture2).and_raise(Errno::ENOENT)
+      allow(Open3).to receive(:capture3).and_raise(Errno::ENOENT)
 
       expect(model).to be_valid
     end
 
     it "accepts the file when pdfinfo fails without output" do
       allow(status).to receive(:success?).and_return(false)
-      allow(Open3).to receive(:capture2).and_return(["", status])
+      allow(Open3).to receive(:capture3).and_return(["", "", status])
 
       expect(model).to be_valid
     end
 
     it "rejects an encrypted PDF" do
-      allow(Open3).to receive(:capture2).and_return(
-        ["Encrypted: yes\n", status],
+      allow(Open3).to receive(:capture3).and_return(
+        ["Encrypted: yes\n", "", status],
       )
 
       expect(model).not_to be_valid
@@ -93,8 +91,8 @@ RSpec.describe FileUploadValidator do
 
     it "checks the output even when pdfinfo fails" do
       allow(status).to receive(:success?).and_return(false)
-      allow(Open3).to receive(:capture2).and_return(
-        ["Encrypted: yes\n", status],
+      allow(Open3).to receive(:capture3).and_return(
+        ["Encrypted: yes\n", "", status],
       )
 
       expect(model).not_to be_valid
@@ -102,8 +100,27 @@ RSpec.describe FileUploadValidator do
     end
 
     it "only checks lines starting with Encrypted" do
-      allow(Open3).to receive(:capture2).and_return(
-        ["Title: Encrypted yes\nEncrypted: no\n", status],
+      allow(Open3).to receive(:capture3).and_return(
+        ["Title: Encrypted yes\nEncrypted: no\n", "", status],
+      )
+
+      expect(model).to be_valid
+    end
+
+    it "rejects a PDF that needs a password to open" do
+      allow(status).to receive(:success?).and_return(false)
+      allow(Open3).to receive(:capture3).and_return(
+        ["", "Command Line Error: Incorrect password\n", status],
+      )
+
+      expect(model).not_to be_valid
+      expect(model.errors.of_kind?(:file, :encrypted_pdf)).to be true
+    end
+
+    it "accepts a PDF that pdfinfo cannot parse" do
+      allow(status).to receive(:success?).and_return(false)
+      allow(Open3).to receive(:capture3).and_return(
+        ["", "Syntax Error: Couldn't read xref table\n", status],
       )
 
       expect(model).to be_valid
@@ -112,16 +129,11 @@ RSpec.describe FileUploadValidator do
     context "with an accepted non-PDF file" do
       let(:file) { fixture_file_upload("id_example.JPG", "image/jpeg") }
 
-      it "accepts the file when pdfinfo produces no output" do
-        allow(status).to receive(:success?).and_return(false)
-        allow(Open3).to receive(:capture2).and_return(["", status])
+      it "does not invoke pdfinfo" do
+        allow(Open3).to receive(:capture3)
 
         expect(model).to be_valid
-        expect(Open3).to have_received(:capture2).with(
-          "pdfinfo",
-          file.path,
-          err: File::NULL,
-        )
+        expect(Open3).not_to have_received(:capture3)
       end
     end
   end
