@@ -15,10 +15,12 @@ RSpec.describe "Assessor listing application forms", type: :system do
 
   it "paginates the results" do
     when_i_visit_the(:assessor_applications_page)
+    then_i_see_the_pagination_summary("Showing 1 to 20 of 25 total results")
     then_i_see_the_pagination_controls
 
     when_i_click_on_next
     then_i_see_the_next_page_of_applications
+    then_i_see_the_pagination_summary("Showing 21 to 25 of 25 total results")
   end
 
   it "shows all four sort options with 'Created newest to oldest' selected" do
@@ -150,6 +152,10 @@ RSpec.describe "Assessor listing application forms", type: :system do
       end
 
     expect(page_one_names).to eq(visible_names)
+  end
+
+  def then_i_see_the_pagination_summary(text)
+    expect(assessor_applications_page.pagination_summary).to have_text(text)
   end
 
   def then_i_see_the_pagination_controls

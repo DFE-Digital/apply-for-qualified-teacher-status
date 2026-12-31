@@ -39,6 +39,10 @@ module PageObjects
               "a.govuk-button",
               text: "Download feedback (CSV)"
       section :error_summary, GovukErrorSummary, ".govuk-error-summary"
+      element :pagination_summary,
+              "p.govuk-body",
+              text: /Showing \d+ to \d+ of \d+ total results?/
+      element :pagination, "nav.govuk-pagination"
     end
   end
 end
