@@ -87,7 +87,7 @@
     end
   %>
 
-  <%= govuk_pagination(pagy: @view_object.feedback_submissions_pagy) %>
+  <%= render(Pagination::Component.new(pagy: @view_object.feedback_submissions_pagy)) %>
 <% else %>
   <h2 class="govuk-heading-m">No feedback found.</h2>
 <% end %>
