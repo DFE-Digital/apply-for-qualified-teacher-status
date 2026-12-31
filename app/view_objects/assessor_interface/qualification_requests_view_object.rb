@@ -192,7 +192,7 @@ module AssessorInterface
           send_consent_document_task_item
         end,
         {
-          title: "Record applicant response",
+          title: "Review applicant response",
           href:
             if consent_request&.requested?
               [
@@ -262,7 +262,7 @@ module AssessorInterface
             end,
         },
         {
-          title: "Record Ecctis response",
+          title: "Review Ecctis response",
           href:
             if qualification_request.requested?
               [

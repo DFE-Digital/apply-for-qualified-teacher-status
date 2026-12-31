@@ -91,7 +91,7 @@ RSpec.describe "Assessor pre-assessment tasks", type: :system do
 
   def and_i_see_an_unstarted_preliminary_check_task
     expect(assessor_application_page.task_lists.first).to have_content(
-      "Preliminary check (qualifications)",
+      "Initial qualifications check",
     )
     expect(assessor_application_page.preliminary_check_task).to have_content(
       "Not started",
