@@ -72,48 +72,4 @@ namespace :application_forms do
                "#{application_form.stage} - #{application_form.statuses.join(",")}"
       end
   end
-
-  desc "Swap the teaching qualification for an application form."
-  task :swap_teaching_qualification,
-       %i[reference index staff_email] => :environment do |_task, args|
-    application_form = ApplicationForm.find_by!(reference: args[:reference])
-    teaching_qualification = application_form.teaching_qualification
-    degree_qualification =
-      application_form.qualifications.order_by_user[args[:index].to_i]
-    note =
-      "We switched the teaching qualification to be the first eligible " \
-        "qualification provided from #{teaching_qualification.title} to " \
-        "#{degree_qualification.title}. This was approved by Humzah and " \
-        "Natalie on 28/03/2024."
-    user = Staff.find_by!(email: args[:staff_email])
-
-    SwapQualifications.call(
-      teaching_qualification,
-      degree_qualification,
-      note:,
-      user:,
-    )
-  end
-
-  desc "Change the certificate date of a qualification for an application form."
-  task :update_teaching_qualification_certificate_date,
-       %i[reference staff_email certificate_date] =>
-         :environment do |_task, args|
-    application_form = ApplicationForm.find_by!(reference: args[:reference])
-    qualification = application_form.teaching_qualification
-    user = Staff.find_by!(email: args[:staff_email])
-    certificate_date = Date.parse(args[:certificate_date])
-
-    UpdateQualificationCertificateDate.call(
-      qualification:,
-      user:,
-      certificate_date:,
-    )
-
-    note =
-      "Amended date to accurately reflect the qualification (deemed by the assessor). " \
-        "This was approved by Humzah and Natalie on 16/04/2024."
-
-    CreateNote.call(application_form:, author: user, text: note)
-  end
 end
