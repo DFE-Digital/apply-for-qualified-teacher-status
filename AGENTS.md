@@ -64,7 +64,8 @@ Keep work inside the correct interface and do not share code across them unless 
 - View components in `app/components` for reusable or complex markup
 - View objects in `app/view_objects` for presenter logic, not helpers or logic in templates
 - Check `app/services` for an existing service before creating a new one
-- Check `app/validators` for an existing custom validator (e.g. `DateValidator`, `DateComparisonValidator`, `MaxStringLengthValidator`, `MaxTextLengthValidator`, `FileUploadValidator`, `ValidForNotifyValidator`) before writing bespoke validation logic. Reuse and extend an existing validator rather than duplicating its behaviour
+- Check `app/validators` for an existing custom validator (e.g. `DateValidator`, `DateComparisonValidator`, `MaxStringLengthValidator`, `MaxTextLengthValidator`, `FileUploadValidator`, `ValidForNotifyValidator`, `NotInFutureDateValidator`) before writing bespoke validation logic. Reuse and extend an existing validator rather than duplicating its behaviour
+- Use `SanitizeDates#sanitize_date` when persisting dates from forms that support saving without validation. It clears incomplete or invalid calendar dates without mutating input or changing field validation rules
 - Authorise every controller action through Pundit with `authorize`. `policy_scope` is not used because assessors can view all applications, so do not add it unless asked. Never skip `authorize` on a new action
 - GOV.UK Design System components and styling only, no bespoke markup or CSS
 - User-facing copy in `config/locales` (titles, legends, labels, hints and error messages) where pattern already exists

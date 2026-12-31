@@ -17,7 +17,7 @@ class AssessorInterface::SuitabilityRecordForm
   attribute :note
   attribute :references, array: true
 
-  validates :date_of_birth, date: true
+  validates :date_of_birth, date: true, not_in_future_date: true
   validates :emails, valid_for_notify: true
   validates :location, presence: true
   validates :name, presence: true
@@ -25,8 +25,6 @@ class AssessorInterface::SuitabilityRecordForm
 
   def save
     return false if invalid?
-
-    sanitize_dates!(date_of_birth)
 
     ActiveRecord::Base.transaction do
       suitability_record.emails.destroy_all
@@ -43,7 +41,7 @@ class AssessorInterface::SuitabilityRecordForm
         ApplicationForm.where(reference: references)
       suitability_record.country_code = CountryCode.from_location(location)
       suitability_record.created_by = user if suitability_record.new_record?
-      suitability_record.date_of_birth = date_of_birth
+      suitability_record.date_of_birth = sanitize_date(date_of_birth)
       suitability_record.note = note
 
       suitability_record.save!

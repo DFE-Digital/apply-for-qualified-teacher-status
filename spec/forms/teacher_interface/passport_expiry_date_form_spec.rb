@@ -34,6 +34,23 @@ RSpec.describe TeacherInterface::PassportExpiryDateForm, type: :model do
       it { is_expected.to be_valid }
     end
 
+    context "when the expiry date is in the past" do
+      let(:passport_expiry_date) { { 1 => 2000, 2 => 1, 3 => 1 } }
+
+      it { is_expected.to be_valid }
+    end
+
+    context "when the expiry date is incomplete" do
+      let(:passport_expiry_date) { { 1 => 2030, 2 => nil, 3 => 1 } }
+
+      it "uses the standard missing-date error" do
+        expect(form).not_to be_valid
+        expect(form.errors[:passport_expiry_date]).to eq(
+          ["Enter your passport expiry date"],
+        )
+      end
+    end
+
     context "with an invalid expiry date" do
       subject(:error_message) { form.errors[:passport_expiry_date] }
 
@@ -73,12 +90,42 @@ RSpec.describe TeacherInterface::PassportExpiryDateForm, type: :model do
       { 1 => 2.years.from_now.year, 2 => 1, 3 => 1 }
     end
 
-    before { form.save(validate: true) }
-
     it "saves the application form" do
+      form.save(validate: true)
       expect(application_form.passport_expiry_date).to eq(
         Date.new(2.years.from_now.year, 1, 1),
       )
+    end
+
+    context "with an invalid date" do
+      let(:application_form) do
+        create(:application_form, passport_expiry_date: Date.new(2030, 1, 1))
+      end
+
+      [
+        { 1 => 200, 2 => 7, 3 => 23 },
+        { 1 => 2025, 2 => 13, 3 => 40 },
+        { 1 => 2025, 2 => 2, 3 => 30 },
+        { 1 => 2025, 2 => nil, 3 => 23 },
+      ].each do |invalid_date|
+        context "with #{invalid_date}" do
+          let(:passport_expiry_date) { invalid_date.dup }
+
+          it "keeps the saved date and validation errors on Continue" do
+            expect(form.save(validate: true)).to be false
+            expect(form.errors[:passport_expiry_date]).not_to be_empty
+            expect(application_form.reload.passport_expiry_date).to eq(
+              Date.new(2030, 1, 1),
+            )
+            expect(form.passport_expiry_date).to eq(invalid_date)
+          end
+
+          it "clears the saved date when saving for later" do
+            expect(form.save(validate: false)).to be true
+            expect(application_form.reload.passport_expiry_date).to be_nil
+          end
+        end
+      end
     end
   end
 

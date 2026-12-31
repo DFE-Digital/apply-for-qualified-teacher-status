@@ -25,9 +25,9 @@ module TeacherInterface
                 end,
               },
               if: -> { qualification&.is_teaching? }
-    validates :start_date, date: true
-    validates :complete_date, date: true
-    validates :certificate_date, date: true
+    validates :start_date, date: true, not_in_future_date: true
+    validates :complete_date, date: true, not_in_future_date: true
+    validates :certificate_date, date: true, not_in_future_date: true
     validates_with DateComparisonValidator, later_field: :complete_date
     validates_with DateComparisonValidator,
                    earlier_field: :complete_date,
@@ -48,17 +48,15 @@ module TeacherInterface
     end
 
     def update_model
-      sanitize_dates!(start_date, complete_date, certificate_date)
-
       old_work_history_duration = create_work_history_duration
 
       qualification.update!(
         title:,
         institution_name:,
         institution_country_code:,
-        start_date:,
-        complete_date:,
-        certificate_date:,
+        start_date: sanitize_date(start_date),
+        complete_date: sanitize_date(complete_date),
+        certificate_date: sanitize_date(certificate_date),
       )
 
       application_form.reload
