@@ -11,10 +11,19 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 7
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+      - "/.github/actions/**"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    labels:
+      - "DevOps"
+      - "dependencies"
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
